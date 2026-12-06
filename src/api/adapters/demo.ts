@@ -61,7 +61,7 @@ function buildDetections(): Detection[] {
   const out: Detection[] = [];
   for (let i = 0; i < 48; i++) {
     // Denser in the recent past, spreading back to ~13 days.
-    const minutesAgo = Math.round(i * i * 11 + i * 6 + 2);
+    const minutesAgo = Math.round(i * i * 8.5 + i * 6 + 2);
     const sp = SPECIES[(i * 7) % SPECIES.length]!;
     out.push({
       id: `demo-${i}`,
