@@ -1,0 +1,26 @@
+BirdEcho se connecte à votre station de détection d'oiseaux au jardin (BirdNET-Pi, BirdNET-Go ou BirdWeather) et vous montre les détections en temps réel, l'historique de chaque espèce, la lecture audio et des statistiques, le tout depuis votre téléphone.
+
+Fonctionnalités :
+
+* Détections en temps réel avec indices de confiance, actualisées automatiquement toutes les 60 s
+* Lecture audio de chaque observation et cartes image à partager
+* Catalogue des espèces avec historique des détections et observations récentes par espèce
+* Badge de rareté : signale les oiseaux rarement détectés par votre station
+* Alertes facultatives pour les espèces rares : une notification locale quand un oiseau peu commun est détecté
+* Histogramme des 14 derniers jours et chiffres clés (total, aujourd'hui, espèces différentes)
+* Export CSV des détections depuis l'onglet Statistiques
+* Cache hors ligne : les détections des dernières 24 heures restent consultables sans connexion réseau
+* Favoris avec notifications locales (une fois par jour pour chaque espèce suivie)
+* Mode sombre et heures affichées dans le fuseau horaire de la station
+* Plusieurs stations : enregistrez autant de stations que vous voulez et passez de l'une à l'autre dans les Réglages
+* Widget Android pour l'écran d'accueil avec la dernière détection et le nombre du jour
+* Carte des stations BirdWeather (touchez un repère pour changer de station)
+* BirdNET-Pi en direct : connexion par HTTP sur votre réseau local, sans compte cloud
+* BirdNET-Go en direct : connexion à une instance BirdNET-Go locale sur votre réseau local
+* BirdWeather : connexion via l'API hébergée de BirdWeather (compte gratuit requis)
+
+BirdEcho n'est pas une application d'identification des oiseaux. Elle n'accède pas à votre micro et n'exécute aucun modèle de détection. Elle affiche ce que votre station a déjà détecté.
+
+Le jeton d'API des connexions BirdWeather est conservé dans le stockage sécurisé de l'appareil (Android Keystore). Les connexions BirdNET-Pi et BirdNET-Go ne demandent aucun jeton.
+
+Le signalement facultatif des erreurs via Sentry (uniquement avec votre accord) reste désactivé tant qu'aucun DSN n'est défini à la compilation. Aucun n'est défini dans les versions F-Droid et IzzyOnDroid.

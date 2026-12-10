@@ -1,0 +1,26 @@
+BirdEcho verbindet sich mit deiner Station zur Vogelerkennung im Garten (BirdNET-Pi, BirdNET-Go oder BirdWeather) und zeigt dir Erkennungen in Echtzeit, den Verlauf einzelner Arten, Audiowiedergabe und Statistiken, alles auf deinem Handy.
+
+Funktionen:
+
+* Erkennungen in Echtzeit mit Konfidenzwerten, alle 60 s automatisch aktualisiert
+* Audiowiedergabe für jede Sichtung und teilbare Bildkarten
+* Artenübersicht mit Erkennungsverlauf und den letzten Sichtungen jeder Art
+* Seltenheitsabzeichen: markiert Vögel, die an deiner Station selten erkannt werden
+* Optionale Hinweise auf seltene Arten: eine lokale Benachrichtigung, wenn ein ungewöhnlicher Vogel erkannt wird
+* Balkendiagramm der letzten 14 Tage und Kennzahlen (gesamt, heute, verschiedene Arten)
+* CSV-Export der Erkennungen im Tab Statistik
+* Offline-Speicher: die Erkennungen der letzten 24 Stunden sind auch ohne Netzwerkverbindung lesbar
+* Favoriten mit lokalen Benachrichtigungen (einmal pro markierter Art und Tag)
+* Dunkler Modus und Zeitangaben in der Zeitzone der Station
+* Mehrere Stationen: beliebig viele Stationen speichern und in den Einstellungen wechseln
+* Android-Widget für den Startbildschirm mit der neuesten Erkennung und der Anzahl von heute
+* Stationskarte mit den Standorten der BirdWeather-Stationen (Markierung antippen zum Wechseln)
+* BirdNET-Pi direkt: Verbindung über dein lokales Netzwerk per HTTP, kein Cloud-Konto nötig
+* BirdNET-Go direkt: Verbindung zu einer lokalen BirdNET-Go-Instanz über dein lokales Netzwerk
+* BirdWeather: Verbindung über die gehostete BirdWeather-API (kostenloses Konto erforderlich)
+
+BirdEcho ist keine App zur Vogelbestimmung. Sie greift nicht auf dein Mikrofon zu und führt kein Erkennungsmodell aus. Sie zeigt, was deine vorhandene Station bereits erkannt hat.
+
+Das API-Token für BirdWeather-Verbindungen wird im sicheren Speicher des Geräts (Android Keystore) abgelegt. Verbindungen zu BirdNET-Pi und BirdNET-Go benötigen kein Token.
+
+Die optionale Fehlerberichterstattung über Sentry (nur mit Zustimmung) ist deaktiviert, solange beim Build kein DSN gesetzt wird. In Builds für F-Droid und IzzyOnDroid ist keiner gesetzt.

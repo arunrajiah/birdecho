@@ -1,0 +1,1 @@
+Suivez sur mobile les oiseaux détectés par BirdNET-Pi, BirdNET-Go et BirdWeather

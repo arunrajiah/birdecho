@@ -1,0 +1,26 @@
+BirdEcho se conecta a tu estación de detección de aves del jardín (BirdNET-Pi, BirdNET-Go o BirdWeather) y te muestra detecciones en tiempo real, el historial de cada especie, reproducción de audio y estadísticas, todo desde tu móvil.
+
+Funciones:
+
+* Detecciones en tiempo real con niveles de confianza, actualizadas automáticamente cada 60 s
+* Reproducción de audio de cada avistamiento y tarjetas de imagen para compartir
+* Explorador de especies con historial de detecciones y avistamientos recientes de cada especie
+* Insignia de rareza: señala las aves que tu estación detecta pocas veces
+* Avisos opcionales de especies raras: una notificación local cuando se detecta un ave poco común
+* Gráfico de barras de los últimos 14 días y cifras principales (total, hoy, especies distintas)
+* Exportación de detecciones a CSV desde la pestaña Estadísticas
+* Caché sin conexión: las detecciones de las últimas 24 horas se pueden consultar sin red
+* Favoritos con notificaciones locales (una vez al día por cada especie marcada)
+* Modo oscuro y horas en la zona horaria de la estación
+* Varias estaciones: guarda tantas estaciones como quieras y cambia entre ellas en Ajustes
+* Widget de pantalla de inicio de Android con la última detección y el recuento de hoy
+* Mapa de estaciones con la ubicación de las estaciones de BirdWeather (toca un marcador para cambiar)
+* BirdNET-Pi directo: se conecta por HTTP a través de tu red local, sin cuenta en la nube
+* BirdNET-Go directo: se conecta a una instancia local de BirdNET-Go a través de tu red local
+* BirdWeather: se conecta mediante la API alojada de BirdWeather (requiere una cuenta gratuita)
+
+BirdEcho no es una app de identificación de aves. No accede a tu micrófono ni ejecuta ningún modelo de detección. Muestra lo que tu estación ya ha detectado.
+
+El token de la API para las conexiones a BirdWeather se guarda en el almacenamiento seguro del dispositivo (Android Keystore). Las conexiones a BirdNET-Pi y BirdNET-Go no necesitan token.
+
+El envío opcional de informes de errores mediante Sentry (solo si lo activas) está desactivado salvo que se defina un DSN al compilar. No se define en las compilaciones de F-Droid ni de IzzyOnDroid.

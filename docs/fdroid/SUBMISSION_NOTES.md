@@ -1,10 +1,20 @@
 # F-Droid submission notes
 
-`dev.arunrajiah.birdecho.yml` in this directory is the fdroiddata recipe. It was verified
-locally against fdroidserver 2.4.5: `fdroid lint` is clean and the source scanner reports
-0 problems after the `rm:` step (94 before the v0.9.1 changes). It has **not** yet been
-through a full `fdroid build --on-server` (needs a Linux buildserver; F-Droid's CI runs it
-on the merge request).
+`dev.arunrajiah.birdecho.yml` in this directory is the fdroiddata recipe, kept identical to the
+one in the merge request (https://gitlab.com/fdroid/fdroiddata/-/merge_requests/50346). The MR was
+reopened on 2026-12-10 with the recipe at 0.20.0 (versionCode 63), after the changes the reviewer
+(linsui) asked for: Node and npm from Debian forky instead of a downloaded Node tarball, and R8
+minification plus resource shrinking for release builds. It is awaiting re-review. Earlier versions
+of the recipe passed F-Droid's full CI pipeline (build on the buildserver, APK check, scanner, lint,
+rewritemeta, checkupdates).
+
+## Build toolchain
+
+| Need | How the recipe gets it |
+|---|---|
+| Node 24 + pnpm 10 (Expo SDK 54 needs Node 20.19.4 or newer; trixie ships 20.19.2) | `apt-get install -t forky nodejs npm` in `sudo:`, then `npm install -g pnpm@10` |
+| Java 17 toolchain (React Native 0.81 Gradle plugins) | `apt-get install -t bookworm openjdk-17-jdk-headless` in `sudo:` |
+| R8 minify + shrink resources | `enableMinifyInReleaseBuilds` and `enableShrinkResourcesInReleaseBuilds` in `app.json` (`expo-build-properties`), applied at prebuild, so the recipe needs no extra step |
 
 ## What the F-Droid build changes
 
@@ -26,19 +36,11 @@ fdroidserver fails if a glob matches nothing, so every entry must exist on a fre
 Reproducible builds are not attempted (Expo + Hermes output is not deterministic), so F-Droid
 signs with its own key. Users who installed the GitHub APK must reinstall to switch.
 
-## Recipe drift after v0.9.2
-
-The recipe in this directory is ahead of the one in the fdroiddata merge request. It adds two
-`rm:` entries (`wear`, `modules/wear-sync/android`) for the Wear OS work, which uses Google Play
-Services. Those paths do not exist at v0.9.2, and fdroidserver fails on an `rm:` path that matches
-nothing, so the MR must keep the v0.9.2 recipe. Add the two entries to fdroiddata when the first
-release containing `wear/` is tagged; without them the F-Droid scanner will reject that release.
-
 ## Opening the merge request
 
 1. Fork https://gitlab.com/fdroid/fdroiddata and clone it (`--depth 1` is fine).
 2. Copy `docs/fdroid/dev.arunrajiah.birdecho.yml` to `metadata/dev.arunrajiah.birdecho.yml`.
-3. Commit as `New app: BirdEcho` on a branch, push, open the MR against `master`.
+3. Commit as `New app: BirdEcho` on a branch, push, open the MR against `master` (already done: !50346).
 4. F-Droid CI runs lint and a full build; a reviewer then goes through the recipe. Expect
    questions about the hermesc `scanignore` and the two pnpm patches (point them here).
 
@@ -47,8 +49,7 @@ release containing `wear/` is tagged; without them the F-Droid scanner will reje
 `AutoUpdateMode: Version` + `UpdateCheckMode: Tags` means the F-Droid bot adds a build block
 for each new `v*` tag by copying the last one. The recipe only needs a manual touch when:
 
-- the Node 24 LTS patch version should be bumped (URL and SHA-256 together, from
-  https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt),
+- Debian forky's `nodejs` stops meeting Expo's minimum Node version (or a newer Expo SDK raises it),
 - a dependency upgrade changes the pnpm patch targets (`pnpm patch <pkg>@<ver>` again),
 - a new dependency brings binaries or proprietary libs. Re-run the scanner check below.
 
