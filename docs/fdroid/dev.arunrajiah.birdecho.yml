@@ -25,7 +25,8 @@ Builds:
       - apt-get install -y g++ make python3
       - apt-get install -y -t bookworm openjdk-17-jdk-headless
       - update-java-alternatives -s java-1.17.0-openjdk-amd64
-      - apt-get install -y nodejs/forky npm/forky
+      - apt-get install -y --no-install-recommends nodejs/forky
+      - apt-get install -y --no-install-recommends npm
       - npm install -g pnpm@10
     init:
       - pnpm install --frozen-lockfile
@@ -69,9 +70,10 @@ MaintainerNotes: |-
 
   Node 24 and pnpm 10 are required (Expo SDK 54 needs Node 20.19.4 or newer,
   and trixie ships 20.19.2), so nodejs and npm are installed from Debian forky
-  in sudo:, the same way the Java 17 toolchain comes from bookworm. Only nodejs and
-  npm are taken from forky (nodejs/forky npm/forky, not -t forky), so python3 and
-  python3-lxml stay at the trixie versions fdroidserver itself runs on.
+  in sudo:, the same way the Java 17 toolchain comes from bookworm. Only nodejs is
+  taken from forky; npm comes from trixie. forky's npm pulls in node-gyp and Python
+  3.14, which replaces python3-lxml under the running fdroidserver and breaks its
+  APK check.
 
   Release builds are minified with R8 and resources are shrunk
   (enableMinifyInReleaseBuilds and enableShrinkResourcesInReleaseBuilds in
