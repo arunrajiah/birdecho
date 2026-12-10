@@ -1,0 +1,26 @@
+O BirdEcho se conecta à sua estação de detecção de aves do quintal (BirdNET-Pi, BirdNET-Go ou BirdWeather) e mostra detecções em tempo real, o histórico de cada espécie, reprodução de áudio e estatísticas, tudo no seu celular.
+
+Recursos:
+
+* Detecções em tempo real com níveis de confiança, atualizadas automaticamente a cada 60 s
+* Reprodução de áudio de cada registro e cartões de imagem para compartilhar
+* Lista de espécies com histórico de detecções e registros recentes de cada espécie
+* Selo de raridade: destaca aves raramente detectadas na sua estação
+* Alertas opcionais de espécies raras: uma notificação local quando uma ave incomum é detectada
+* Gráfico de barras dos últimos 14 dias e números principais (total, hoje, espécies diferentes)
+* Exportação das detecções em CSV na aba Estatísticas
+* Cache offline: as detecções das últimas 24 horas ficam disponíveis sem conexão de rede
+* Favoritos com notificações locais (uma vez por dia para cada espécie marcada)
+* Modo escuro e horários no fuso horário da estação
+* Várias estações: salve quantas estações quiser e alterne entre elas em Configurações
+* Widget de tela inicial do Android com a detecção mais recente e a contagem de hoje
+* Mapa com a localização das estações BirdWeather (toque em um marcador para trocar)
+* BirdNET-Pi direto: conecta pela sua rede local via HTTP, sem conta na nuvem
+* BirdNET-Go direto: conecta a uma instância local do BirdNET-Go pela sua rede local
+* BirdWeather: conecta pela API hospedada do BirdWeather (requer conta gratuita)
+
+O BirdEcho não é um app de identificação de aves. Ele não acessa o seu microfone nem executa nenhum modelo de detecção. Ele mostra o que a sua estação já detectou.
+
+O token da API das conexões com o BirdWeather fica guardado no armazenamento seguro do aparelho (Android Keystore). As conexões com BirdNET-Pi e BirdNET-Go não precisam de token.
+
+O envio opcional de relatórios de erro pelo Sentry (só com o seu consentimento) fica desativado a menos que um DSN seja definido na compilação. Nenhum é definido nas versões do F-Droid e do IzzyOnDroid.
