@@ -21,6 +21,7 @@ Builds:
     sudo:
       - echo "deb https://deb.debian.org/debian bookworm main" > /etc/apt/sources.list.d/bookworm.list
       - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - echo 'APT::Default-Release "trixie";' > /etc/apt/apt.conf.d/99default-release
       - apt-get update
       - apt-get install -y g++ make python3
       - apt-get install -y -t bookworm openjdk-17-jdk-headless
@@ -70,10 +71,10 @@ MaintainerNotes: |-
 
   Node 24 and pnpm 10 are required (Expo SDK 54 needs Node 20.19.4 or newer,
   and trixie ships 20.19.2), so nodejs and npm are installed from Debian forky
-  in sudo:, the same way the Java 17 toolchain comes from bookworm. Only nodejs is
-  taken from forky; npm comes from trixie. forky's npm pulls in node-gyp and Python
-  3.14, which replaces python3-lxml under the running fdroidserver and breaks its
-  APK check.
+  in sudo:, the same way the Java 17 toolchain comes from bookworm. APT::Default-Release
+  is set to trixie so that only nodejs is taken from forky. Without it, apt picks
+  forky's Python 3.14 for every later install, which replaces python3-lxml under the
+  running fdroidserver and breaks its APK check.
 
   Release builds are minified with R8 and resources are shrunk
   (enableMinifyInReleaseBuilds and enableShrinkResourcesInReleaseBuilds in
