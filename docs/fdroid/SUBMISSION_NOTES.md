@@ -3,16 +3,16 @@
 `dev.arunrajiah.birdecho.yml` in this directory is the fdroiddata recipe, kept identical to the
 one in the merge request (https://gitlab.com/fdroid/fdroiddata/-/merge_requests/50346). The MR was
 reopened on 2026-12-10 with the recipe at 0.20.0 (versionCode 63), after the changes the reviewer
-(linsui) asked for: Node and npm from Debian forky instead of a downloaded Node tarball, and R8
-minification plus resource shrinking for release builds. It is awaiting re-review. Earlier versions
-of the recipe passed F-Droid's full CI pipeline (build on the buildserver, APK check, scanner, lint,
-rewritemeta, checkupdates).
+(linsui) asked for: Node and npm from Debian instead of a downloaded Node tarball, and R8
+minification plus resource shrinking for release builds. It is awaiting re-review. The current
+recipe passed F-Droid's full CI pipeline on the fork on 2026-12-12 (build on the buildserver, APK
+check, scanner, lint, rewritemeta, checkupdates).
 
 ## Build toolchain
 
 | Need | How the recipe gets it |
 |---|---|
-| Node 24 + pnpm 10 (Expo SDK 54 needs Node 20.19.4 or newer; trixie ships 20.19.2) | `apt-get install -t forky nodejs npm` in `sudo:`, then `npm install -g pnpm@10` |
+| Node + pnpm 10 | `apt-get install -y g++ make python3 npm` from trixie in `sudo:` (pulls nodejs 20.19.2 and npm 9.2), then `npm install -g pnpm@10`. React Native 0.81 declares Node >= 20.19.4 but pnpm does not enforce it and the build works with 20.19.2. Forky is not usable: its nodejs needs libc6 2.43, and forky packages upgraded python3/python3-lxml under fdroidserver, breaking its APK check |
 | Java 17 toolchain (React Native 0.81 Gradle plugins) | `apt-get install -t bookworm openjdk-17-jdk-headless` in `sudo:` |
 | R8 minify + shrink resources | `enableMinifyInReleaseBuilds` and `enableShrinkResourcesInReleaseBuilds` in `app.json` (`expo-build-properties`), applied at prebuild, so the recipe needs no extra step |
 
@@ -49,7 +49,7 @@ signs with its own key. Users who installed the GitHub APK must reinstall to swi
 `AutoUpdateMode: Version` + `UpdateCheckMode: Tags` means the F-Droid bot adds a build block
 for each new `v*` tag by copying the last one. The recipe only needs a manual touch when:
 
-- Debian forky's `nodejs` stops meeting Expo's minimum Node version (or a newer Expo SDK raises it),
+- a newer Expo SDK really needs a Node newer than trixie's `nodejs` (the F-Droid build check workflow runs the recipe's `sudo:` block on F-Droid's buildserver image and bundles the JS with that Node, so it shows up there first),
 - a dependency upgrade changes the pnpm patch targets (`pnpm patch <pkg>@<ver>` again),
 - a new dependency brings binaries or proprietary libs. Re-run the scanner check below.
 
