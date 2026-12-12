@@ -38,6 +38,52 @@ on:
 permissions: {}
 
 jobs:
+  # Runs the recipe's sudo: block in F-Droid's own buildserver image, then checks
+  # that fdroidserver's Python stack still imports (an apt upgrade of python3 or
+  # python3-lxml there broke the APK check after a successful build) and that the
+  # JS bundle builds with the Node it installed.
+  buildserver-sudo:
+    name: Recipe sudo block on the F-Droid buildserver image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+
+      - name: Run sudo block from the recipe
+        run: |
+          python3 - docs/fdroid/dev.arunrajiah.birdecho.yml > sudo.sh <<'PY'
+          import sys
+          lines = open(sys.argv[1]).read().splitlines()
+          start = lines.index('    sudo:') + 1
+          cmds = []
+          for l in lines[start:]:
+              if l.startswith('      - '):
+                  cmds.append(l[8:])
+              elif l.startswith('        ') and cmds:
+                  cmds[-1] += ' ' + l.strip()
+              else:
+                  break
+          print('\n'.join(cmds))
+          PY
+          cat sudo.sh
+          DEBIAN_FRONTEND=noninteractive bash -e -u -o pipefail -x sudo.sh
+
+      - name: fdroidserver imports still work
+        run: |
+          dpkg-query -W python3 python3-lxml nodejs npm
+          python3 -c "from lxml import etree; import androguard.core.axml; print('lxml and androguard import fine')"
+
+      - name: JS bundle with the installed Node
+        run: |
+          node -v; pnpm -v
+          pnpm install --frozen-lockfile
+          node scripts/fdroid-prepare.mjs
+          EXPO_PUBLIC_FDROID=1 CI=1 npx expo export:embed --platform android --dev false \
+            --entry-file index.js \
+            --bundle-output /tmp/index.android.bundle --assets-dest /tmp/res
+
   fdroid-build:
     name: Build F-Droid flavor from source
     runs-on: ubuntu-latest
@@ -52,10 +98,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # Same Node as Debian trixie's nodejs package, which the recipe's sudo: installs.
       - name: Setup Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e  # v6.4.0
         with:
-          node-version: 24
+          node-version: 20.19.2
 
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320  # v5.0.0
