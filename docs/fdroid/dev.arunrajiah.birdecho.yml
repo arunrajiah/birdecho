@@ -20,12 +20,10 @@ Builds:
     commit: eeeeef71ca51d9572488cdfc055294caab28a8b1
     sudo:
       - echo "deb https://deb.debian.org/debian bookworm main" > /etc/apt/sources.list.d/bookworm.list
-      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
       - apt-get update
-      - apt-get install -y g++ make python3
+      - apt-get install -y g++ make python3 npm
       - apt-get install -y -t bookworm openjdk-17-jdk-headless
       - update-java-alternatives -s java-1.17.0-openjdk-amd64
-      - apt-get install -y -t forky nodejs npm
       - npm install -g pnpm@10
     init:
       - pnpm install --frozen-lockfile
@@ -67,9 +65,15 @@ MaintainerNotes: |-
   it with `npx expo prebuild` (same layout as io.evcc.android), so there is no
   subdir and build: runs gradle in the generated android/ project.
 
-  Node 24 and pnpm 10 are required (Expo SDK 54 needs Node 20.19.4 or newer,
-  and trixie ships 20.19.2), so nodejs and npm are installed from Debian forky
-  in sudo:, the same way the Java 17 toolchain comes from bookworm.
+  sudo: installs from Debian trixie (the buildserver's release): g++, make and
+  python3 (for native npm modules) and nodejs 20.19.2 with npm 9.2, pulled in by
+  the npm package (as in templates/build-react-native.yml). pnpm 10 is then
+  installed with npm, because the app's lockfile and dependency patches are
+  pnpm's. Nothing comes from forky: forky's nodejs needs libc6 2.43 and other
+  forky libraries, and mixing in forky packages upgraded python3 and python3-lxml
+  under the running fdroidserver, which broke its APK check. React Native 0.81
+  declares Node >= 20.19.4 in package.json engines; pnpm does not enforce that, and
+  the JS bundle and APK build fine with 20.19.2.
 
   Release builds are minified with R8 and resources are shrunk
   (enableMinifyInReleaseBuilds and enableShrinkResourcesInReleaseBuilds in
