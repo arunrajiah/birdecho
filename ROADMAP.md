@@ -34,7 +34,7 @@ Want to help ship something? Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick up
 
 ## 🔜 v0.3 — In progress
 
-- 🔄 **F-Droid submission** (#16): the fdroiddata merge request was reopened on 2026-12-10 with the recipe at v0.20.0 (Node from Debian forky, R8 enabled) and is awaiting maintainer review: https://gitlab.com/fdroid/fdroiddata/-/merge_requests/50346
+- 🔄 **F-Droid submission** (#16): the fdroiddata merge request was reopened on 2026-12-10 with the recipe at v0.20.0 (Node from Debian trixie, R8 enabled) and is awaiting maintainer review: https://gitlab.com/fdroid/fdroiddata/-/merge_requests/50346
 - **Screenshots in README and release notes** — real device captures to help new users know what they're installing
 - ✅ **Direct BirdNET-Pi HTTP API support** (v0.3.1) — connect to a local BirdNET-Pi instance over your LAN; supports both mcguirepr89 and Nachtzuster forks
 - ✅ **Home screen widget** (v0.3.3) — today's detection count and last detected species, glanceable without opening the app
