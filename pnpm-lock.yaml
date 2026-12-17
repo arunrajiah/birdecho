@@ -130,6 +130,9 @@ importers:
       expo-build-properties:
         specifier: ^1.0.10
         version: 1.0.10(expo@54.0.38)
+      expo-crypto:
+        specifier: ~15.0.9
+        version: 15.0.9(expo@54.0.38)
       expo-file-system:
         specifier: ^19.0.24
         version: 19.0.24(expo@54.0.38)(react-native@0.81.5(@babel/core@7.29.13)(@react-native/metro-config@0.85.1(@babel/core@7.29.13))(@types/react@19.1.17)(react@19.1.0))
@@ -210,8 +213,8 @@ importers:
         version: 5.0.12(@types/react@19.1.17)(react@19.1.0)(use-sync-external-store@1.6.0(react@19.1.0))
     devDependencies:
       '@types/pako':
-        specifier: ^3.0.0
-        version: 3.0.0
+        specifier: ^2.0.4
+        version: 2.0.4
       '@types/react':
         specifier: ~19.1.0
         version: 19.1.17
@@ -1688,9 +1691,8 @@ packages:
   '@types/node@25.6.0':
     resolution: {integrity: sha512-+qIYRKdNYJwY3vRCZMdJbPLJAtGjQBudzZzdzwQYkEPQd+PJGixUL5QfvCLDaULoLv+RhT3LDkwEfKaAkgSmNQ==}
 
-  '@types/pako@3.0.0':
-    resolution: {integrity: sha512-MtIzg1Ul1GxhHZLq6oSKvWQENKqmfK1fdaW+SDcPJe7+YcJVo6AbmkW0BvGFH6+559+hEuCwdXZZe8F85lBPkA==}
-    deprecated: This is a stub types definition. pako provides its own type definitions, so you do not need this installed.
+  '@types/pako@2.0.4':
+    resolution: {integrity: sha512-VWDCbrLeVXJM9fihYodcLiIv0ku+AlOa/TQ1SvYOaBuyrSKgEcro95LJyIsJ4vSo6BXIxOKxiJAat04CmST9Fw==}
 
   '@types/react@19.1.17':
     resolution: {integrity: sha512-Qec1E3mhALmaspIrhWt9jkQMNdw6bReVu64mjvhbhq2NFPftLPVr+l1SZgmw/66WwBNpDh7ao5AT6gF5v41PFA==}
@@ -2738,6 +2740,11 @@ packages:
     peerDependencies:
       expo: '*'
       react-native: '*'
+
+  expo-crypto@15.0.9:
+    resolution: {integrity: sha512-SNWKa2fXx7v9gkp1h/7nqXY5XN7qgNDn3yRc2aO0gWGbeMbvob/haMxxsPFe9f51aqH5NjNCqHf2kvLhvAd8KQ==}
+    peerDependencies:
+      expo: '*'
 
   expo-file-system@19.0.24:
     resolution: {integrity: sha512-hZs0Ng+coNjx7YJ8MPwfJpoU1SRul6OZ9LZycFzozUeoR+denbyr944YrMP9NVn+Zf1tdC7p0K0zgah3ZySOYg==}
@@ -7156,9 +7163,7 @@ snapshots:
     dependencies:
       undici-types: 7.19.2
 
-  '@types/pako@3.0.0':
-    dependencies:
-      pako: 2.2.0
+  '@types/pako@2.0.4': {}
 
   '@types/react@19.1.17':
     dependencies:
@@ -8407,6 +8412,11 @@ snapshots:
       react-native: 0.81.5(@babel/core@7.29.13)(@react-native/metro-config@0.85.1(@babel/core@7.29.13))(@types/react@19.1.17)(react@19.1.0)
     transitivePeerDependencies:
       - supports-color
+
+  expo-crypto@15.0.9(expo@54.0.38):
+    dependencies:
+      base64-js: 1.5.1
+      expo: 54.0.38(@babel/core@7.29.13)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-native@0.81.5(@babel/core@7.29.13)(@react-native/metro-config@0.85.1(@babel/core@7.29.13))(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)(typescript@5.9.3)
 
   expo-file-system@19.0.24(expo@54.0.38)(react-native@0.81.5(@babel/core@7.29.13)(@react-native/metro-config@0.85.1(@babel/core@7.29.13))(@types/react@19.1.17)(react@19.1.0)):
     dependencies:

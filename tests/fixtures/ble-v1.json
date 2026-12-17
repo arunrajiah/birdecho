@@ -1,0 +1,59 @@
+{
+ "_note": "Made by wildnetwork-base base/bleproto.py (version 1). Regenerate both sides together if the protocol changes.",
+ "code": "ABCD2345",
+ "baseNonce": "000102030405060708090a0b0c0d0e0f",
+ "phoneNonce": "6465666768696a6b6c6d6e6f70717273",
+ "keys": {
+  "phone": "902c2b77c3ee31c0155dfc3dcf885bf0dbbd4d9e38798ab8eb5a4d734c63bcb2",
+  "base": "17b03c8ab2fa08abf50930382e2fb57c0594dadf820e57ef211d364d91e941c8",
+  "enc": "70637d73cb4c0683d0fe44ea20a7fe273815bc2a75e4d88a267825649cbfa9ff",
+  "tag": "9ee6568f7f5d7190b7f0ab759265555c0d2fd2bf704212e035c6211525ae4f82"
+ },
+ "fetch": {
+  "msgno": 2,
+  "message": {
+   "re": "fetch",
+   "cursor": {
+    "d": 4
+   },
+   "events": [
+    {
+     "eventId": "birdnet-go:station1:77",
+     "taxon": {
+      "scientificName": "Turdus migratorius"
+     }
+    },
+    {
+     "eventId": "birdnet-go:station1:d4",
+     "taxon": {
+      "scientificName": "Turdus migratorius"
+     }
+    }
+   ]
+  },
+  "frames": [
+   "AQACAAAACwrSs/L5DeiFjYikZrk=",
+   "AQACAAEACxU4tstL7NZFR6ygzAc=",
+   "AQACAAIAC5M++6LcxVY+TrNn/AA=",
+   "AQACAAMAC2LerByGFCgQLi9TF/k=",
+   "AQACAAQAC1SHKRtHLsPz1L4Kcsg=",
+   "AQACAAUAC5/RRj7KyRJujtYMP7I=",
+   "AQACAAYACzG495K5nxq1XLu3Dro=",
+   "AQACAAcACz73xPv6y7ECjgIle20=",
+   "AQACAAgACwdltI+667rpqPIiWZc=",
+   "AQACAAkAC9AFzDQIa0AvDsgNpbc=",
+   "AQACAAoACzDfZ7XAMW4f0/PzjA=="
+  ]
+ },
+ "hello": {
+  "frames": [
+   "AAABAAAAB3icNctLCoAgGADhu/w=",
+   "AAABAAEAB2sX46OXtyk1CkShRZs=",
+   "AAABAAIAB+juWdByPphLjiRetpQ=",
+   "AAABAAMAB3MVJWGPrZhZCMQGp3g=",
+   "AAABAAQAB63kU22sa1JqCe8CaAw=",
+   "AAABAAUABxZHR8/AyPSPJFa5H1w=",
+   "AAABAAYABwcXRw=="
+  ]
+ }
+}
