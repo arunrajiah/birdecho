@@ -30,3 +30,7 @@ docs: add setup instructions to README
 - One concern per PR.
 - All CI checks must pass before merge.
 - New behaviour requires a test or a manual verification note in the PR description.
+
+## Code of Conduct
+
+By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use BirdEcho in your work, please cite it."
+type: software
+title: "BirdEcho"
+abstract: "Open source phone app for BirdNET-Pi, BirdNET-Go and BirdWeather stations and the Wildlife Network Base: live detections, species, statistics and alerts from your own station."
+authors:
+  - family-names: Rajiah
+    given-names: Arun
+version: 0.20.0
+date-released: 2026-11-27
+license: MIT
+repository-code: "https://github.com/arunrajiah/birdecho"
+url: "https://wlnw.org/birdecho"
+keywords:
+  - birds
+  - BirdNET
+  - bioacoustics
+  - citizen science

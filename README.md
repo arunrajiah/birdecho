@@ -16,6 +16,7 @@
 [![CI](https://github.com/arunrajiah/birdecho/actions/workflows/ci.yml/badge.svg)](https://github.com/arunrajiah/birdecho/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/arunrajiah/birdecho)](https://github.com/arunrajiah/birdecho/releases)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/arunrajiah/birdecho/badge)](https://scorecard.dev/viewer/?uri=github.com/arunrajiah/birdecho)
 [![Sponsors ❤️](https://img.shields.io/badge/Sponsors-%E2%9D%A4%EF%B8%8F-ea4aaa)](https://github.com/sponsors/arunrajiah)
 
 </div>
@@ -119,9 +120,6 @@ New to BirdEcho? This 6 minute step by step video shows everything: trying the a
 **In progress**
 - 🍎 iPhone: approved by Apple; the App Store link will be added here once it is released
 - 📦 F-Droid listing: in review at [fdroiddata!50346](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/50346)
-
-**Planned**
-- 🎵 Spectrogram view on the sighting detail screen
 
 **On hold**
 - ⌚ Apple Watch glance
@@ -285,6 +283,10 @@ Eight open source projects for listening to, identifying and mapping wildlife. T
 
 Pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening one.
 
+How the project is run: [GOVERNANCE.md](GOVERNANCE.md), [MAINTAINERS.md](MAINTAINERS.md), [Code of Conduct](CODE_OF_CONDUCT.md), [getting help](SUPPORT.md), [security](SECURITY.md) and [how releases are made](docs/release-cadence.md).
+
+**How to cite:** use [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository" button).
+
 Bug reports and feature requests go in [Issues](https://github.com/arunrajiah/birdecho/issues) — use the provided templates.
 
 ---
@@ -293,7 +295,7 @@ Bug reports and feature requests go in [Issues](https://github.com/arunrajiah/bi
 
 If BirdEcho is useful to you, consider sponsoring continued development:
 
-**[github.com/sponsors/arunrajiah](https://github.com/sponsors/arunrajiah)**
+**[Open Collective](https://opencollective.com/wildlife-network)** (every expense is public) or **[GitHub Sponsors](https://github.com/sponsors/arunrajiah)**
 
 ---
 
