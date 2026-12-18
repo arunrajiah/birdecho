@@ -1,0 +1,16 @@
+# Monthly update pull requests for GitHub Actions. npm packages get security updates only
+# (open-pull-requests-limit 0), because the Expo SDK fixes which versions work together.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
