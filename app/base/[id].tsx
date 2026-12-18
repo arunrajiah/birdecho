@@ -19,6 +19,8 @@ import { BASE_HOTSPOT_URL, getBaseInfo, getBaseStatus, joinHotspot, leaveHotspot
 import { WILDNETWORK_BASE } from '../../src/lib/wildnetwork';
 import { useStationStore } from '../../src/stores/stationStore';
 import CollectDetections from '../../src/components/CollectDetections';
+import { connectBase, findBase, prepareBluetooth } from '../../src/lib/baseBle';
+import { bluetoothTransport } from '../../src/lib/baseTransport';
 import { baseApiUrlFor } from '../../src/lib/baseStation';
 import {
   ago,
@@ -298,6 +300,40 @@ export default function BaseScreen() {
     }
   }, [base]);
 
+  /** The same check over Bluetooth: no change of Wi-Fi. Needs the setup code this phone already holds. */
+  const checkBluetooth = async () => {
+    if (!base) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (!base.setupCode) throw new Error('This phone does not hold the Base\'s setup code yet. Type it under Collect detections first.');
+      const ready = await prepareBluetooth();
+      if (ready !== 'ready') {
+        throw new Error(
+          ready === 'denied'
+            ? 'BirdEcho needs permission to use Bluetooth (on Android: Nearby devices). Allow it in Settings, or check over Wi-Fi.'
+            : ready === 'off'
+              ? 'Bluetooth is off. Turn it on, or check over Wi-Fi.'
+              : 'This phone has no Bluetooth Low Energy. Check over Wi-Fi.',
+        );
+      }
+      const device = await findBase(base.hardwareId);
+      if (!device) throw new Error('Could not find this Base over Bluetooth. Stand within about 10 m of it, or check over Wi-Fi.');
+      const t = bluetoothTransport(await connectBase(device, base.setupCode));
+      try {
+        const [info, status] = await Promise.all([t.info(), t.status().catch(() => undefined)]);
+        setLocal({ health: healthFromLocal(info, status), test: isTestBase(info) });
+        setInfoDeployment(deploymentFromInfo(info, base.hardwareId));
+      } finally {
+        await t.close();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not reach the Base over Bluetooth.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (!base) {
     return (
       <View className="flex-1 items-center justify-center bg-gray-50 dark:bg-gray-950">
@@ -356,10 +392,14 @@ export default function BaseScreen() {
       <Pressable accessibilityRole="button" className="mt-2 items-center rounded-2xl bg-green-700 py-3.5 active:opacity-75" disabled={busy} onPress={() => void checkLocally()}>
         {busy ? <ActivityIndicator color="#fff" /> : <Text className="text-base font-semibold text-white">Check over the Base&apos;s Wi-Fi</Text>}
       </Pressable>
+      <Pressable accessibilityRole="button" className="mt-2 items-center rounded-2xl border border-green-700 py-3 active:opacity-75" disabled={busy} onPress={() => void checkBluetooth()}>
+        <Text className="text-base font-semibold text-green-700 dark:text-green-300">Check over Bluetooth</Text>
+      </Pressable>
       <Text className="mt-2 text-xs text-gray-500 dark:text-gray-400">
         {lanUrl
           ? 'On the same Wi-Fi as the Base this fills in by itself. Away from it, stand near the Base: the phone joins its Wi-Fi only for this check.'
-          : 'Stand near the Base. The phone joins its Wi-Fi only for this check.'}
+          : 'Stand near the Base. The phone joins its Wi-Fi only for this check.'}{' '}
+        Bluetooth needs no change of Wi-Fi: stand within about 10 m.
       </Text>
 
       <Text className={heading}>Location</Text>
