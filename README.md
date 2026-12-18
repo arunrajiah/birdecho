@@ -26,7 +26,12 @@
 
 ## What is BirdEcho?
 
-BirdEcho is a free, open-source Android companion app for existing **BirdNET-Pi**, **BirdNET-Go**, and **BirdWeather** audio detection stations. If you already have a station running, BirdEcho lets you follow it from your phone — no new hardware, no cloud account required.
+BirdEcho is a free, open-source companion app for **BirdNET-Pi**, **BirdNET-Go** and **BirdWeather** audio detection stations, and the setup app for a **[Wildlife Network](https://wlnw.org) Base**. If you already have a station running, BirdEcho lets you follow it from your phone, with no new hardware and no cloud account required. It runs on Android (phone and Wear OS) and iPhone.
+
+How it fits together:
+- **Your station does the listening.** BirdEcho reads what the station has already detected: straight from a BirdNET-Pi or BirdNET-Go on your network, or from the BirdWeather API.
+- **BirdEcho shows it on your phone**: the feed, species, stats and recordings, with an offline copy of the last 24 hours, plus notifications for favourite and rare species.
+- **Wildlife Network is optional.** You can share a station with the open map at [wlnw.org](https://wlnw.org) (from the app, or with a one-line install on the station), see which birds are arriving or leaving near you, and set up and look after a Wildlife Network Base.
 
 BirdEcho is **not** a bird-identification app. It does not listen to audio or identify birds itself. It surfaces what your station has already detected, puts the data in your pocket, and notifies you when a species you care about shows up.
 
@@ -67,12 +72,14 @@ New to BirdEcho? This 6 minute step by step video shows everything: trying the a
 - **Species detail** — detection count, recent sightings list, star/unstar
 
 ### Stats & Export
+- **Today card** at the top of the feed: detections today, species count and the latest bird
 - **Headline stats** — detections today, this week, unique species all-time
 - **14-day detection bar chart**
 - **Top 10 species** by detection count
 - **CSV export** — export the current feed as a `.csv` file from the Stats tab
 
 ### Stations
+- **"What do you have?"** (from v0.12): the first screen asks what you have (a Wildlife Network Base, a BirdWeather station, BirdNET-Pi, BirdNET-Go, your own DIY device, or nothing yet) and takes you to the right setup
 - **Multi-station support** — monitor any number of BirdWeather, BirdNET-Go, and BirdNET-Pi stations from one app; switch with a tap from Settings
 - **Station map** — all your BirdWeather stations on an interactive map; tap a marker to switch stations or open in Apple/Google Maps
 - **Direct BirdNET-Go support** — connect over your home network; no BirdWeather account needed
@@ -80,7 +87,10 @@ New to BirdEcho? This 6 minute step by step video shows everything: trying the a
 - **Wildlife Network Base** (from v0.14): set up a Base from the phone. On home Wi-Fi BirdEcho finds it by itself; otherwise join its own Wi-Fi (Android does this for you, iPhone gets step by step instructions). Its bird feed is added automatically, and the Base page shows its health (microphone, temperature, signal, uploads waiting) and a "Test station" badge
 - **Collect detections** (from v0.15): a Base with no Wi-Fi or SIM keeps its detections; the phone collects them over the Base's Wi-Fi and uploads them to Wildlife Network once it has internet. Works for Bases this phone set up
 - **Feed from Wildlife Network** (from v0.16): when the phone can't reach a Base on the local network, its Feed comes from Wildlife Network, merged without duplicates once the Base is back. Recordings play only on the same Wi-Fi as the Base
-- **Share with Wildlife Network**: a one-line install command for BirdNET-Pi and BirdNET-Go, and (from v0.13) whether your Pi is sending and when it last reported
+- **Base page** (v0.17 to v0.20): change where a moved Base stands (using this phone's location, rounded to about 1 km), change its Wi-Fi at a new place, pause its email alerts, view its public page, and manage it from anywhere on wlnw.org
+- **Share with Wildlife Network**: a one-line install command for BirdNET-Pi and BirdNET-Go, and (from v0.13) whether your Pi is sending and when it last reported. From v0.19 a BirdNET-Go station can also be shared from the phone itself, with nothing to install on the station
+- **Your own (DIY) device** (from v0.12): register a device you built and get its key and the address to send detections to
+- **Near you on Wildlife Network**: which birds are arriving or leaving around your station, and species pages with this season's timing in your area
 - **Species alerts** (from v0.13): get an email when a species arrives near you, from any Wildlife Network species page
 
 ### Notifications & Widget
@@ -96,22 +106,25 @@ New to BirdEcho? This 6 minute step by step video shows everything: trying the a
 
 ## Roadmap
 
-> **Android-first.** iOS distribution is on hold while the Android app matures (the code stays cross-platform, so local iOS builds remain possible).
-
 **Recently shipped**
-- ⌚ Wear OS glance (tile + watch app) — v0.10.0
-- 🔔 Rare-species detection alerts — v0.7.0
-- 🏷️ Species rarity badge — v0.6.0
-- 📊 Detection CSV export & 🗺️ station map — v0.5.0
-- 📡 Multi-station support — v0.4.0
-- 🐦 Direct BirdNET-Pi & BirdNET-Go, 📴 offline cache, 🔲 home-screen widget — v0.3.x
+- 📶 Base page: change Wi-Fi, change location, pause alerts, manage from anywhere (v0.17 to v0.20)
+- 📲 Share a BirdNET-Go station with Wildlife Network from the phone (v0.19)
+- 🌐 Feed from Wildlife Network when a Base is out of reach (v0.16)
+- 📦 Collect detections from a Base with no internet (v0.15)
+- 🏠 Set up a Wildlife Network Base, and "What do you have?" setup (v0.12 to v0.14)
+- 🗺️ Share with Wildlife Network and Near you (v0.11)
+- ⌚ Wear OS glance (tile + watch app) (v0.10)
+- 🔔 Rare-species alerts, 📊 CSV export, 📡 multi-station, 🐦 direct BirdNET-Pi and BirdNET-Go, 🔲 home-screen widget (v0.3 to v0.7)
 
-**Planned (Android)**
+**In progress**
+- 🍎 iPhone: approved by Apple; the App Store link will be added here once it is released
+- 📦 F-Droid listing: in review at [fdroiddata!50346](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/50346)
+
+**Planned**
 - 🎵 Spectrogram view on the sighting detail screen
-- 📦 F-Droid listing
 
 **On hold**
-- 🍎 iOS App Store / TestFlight, Apple Watch — paused to focus on Android
+- ⌚ Apple Watch glance
 
 See [ROADMAP.md](ROADMAP.md) for the full, living roadmap.
 
@@ -145,7 +158,9 @@ BirdEcho has a Wear OS companion: a **tile** and a small **watch app** that show
 
 **Good to know:** a BirdNET-Go station on your home network only updates while the watch can reach that network. This is a first release and has been tested on the Wear OS emulator, not yet on a wide range of watches, so [bug reports](https://github.com/arunrajiah/birdecho/issues) are very welcome.
 
-**iOS** — App Store / TestFlight distribution is currently **on hold** while development focuses on Android. The codebase stays cross-platform, so community builds are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for how to build locally with EAS.
+### iPhone
+
+BirdEcho for iPhone has been approved by Apple and will be on the App Store soon; the link will be added here when it is released. Until then you can build it yourself: see [CONTRIBUTING.md](CONTRIBUTING.md) for how to build locally with EAS. Wear OS has no iPhone counterpart yet (Apple Watch is on hold).
 
 > F-Droid submission is in review: [fdroiddata!50346](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/50346).
 
