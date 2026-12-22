@@ -51,6 +51,8 @@ export class BleSession {
   private keys: SessionKeys | null = null;
   private trying: SessionKeys | null = null;
   private pending: Pending | null = null;
+  /** Calls run one after another: the Base answers one request at a time per session. */
+  private queue: Promise<unknown> = Promise.resolve();
   private readonly cid: string;
   private readonly stop: () => void;
   private readonly timeoutMs: number;
@@ -92,7 +94,13 @@ export class BleSession {
   }
 
   /** One request after sign-in. Refusals of the Base's local API come back as errors (403 and 429 as SetupCodeError). */
-  async call(op: string, extra: Msg = {}): Promise<Msg> {
+  call(op: string, extra: Msg = {}): Promise<Msg> {
+    const run = this.queue.then(() => this.callNow(op, extra));
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  private async callNow(op: string, extra: Msg): Promise<Msg> {
     if (!this.keys) throw new Error('Not signed in to the Base.');
     const res = await this.request({ op, ...extra });
     if (typeof res.error === 'string') {

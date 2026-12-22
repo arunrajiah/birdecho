@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, ActivityIndicator, Alert, Linking } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { getBaseDeployments, getBases, removeBase, saveBase, type ManagedBase } from '../../src/lib/secureStorage';
@@ -196,6 +196,23 @@ export default function BaseScreen() {
   // The Base's own BirdNET-Go station gives its home network address when none was saved at setup.
   const stationHost = useStationStore((s) => s.stations.find((st) => base && st.baseId === base.hardwareId)?.hostUrl);
 
+  const renameBaseStations = useStationStore((s) => s.renameBaseStations);
+  /** The Base reports its name in /api/info: a name changed on the Base replaces the one saved here. */
+  const adoptName = useCallback(
+    async (info: { hardwareId?: string; name?: string | null } | null | undefined) => {
+      const name = info?.name?.trim();
+      if (!base || !name || info?.hardwareId !== base.hardwareId || name === base.name) return;
+      const next = { ...base, name };
+      await saveBase(next);
+      setBase(next);
+      await renameBaseStations(base.hardwareId, name);
+    },
+    [base, renameBaseStations],
+  );
+  // The network probe below reads it through a ref, so saving a new name does not probe again.
+  const adoptNameRef = useRef(adoptName);
+  adoptNameRef.current = adoptName;
+
   useEffect(() => () => leaveHotspot(), []);
   // Reloaded on focus, so a location changed on the next screen shows here.
   useFocusEffect(
@@ -271,6 +288,7 @@ export default function BaseScreen() {
         if (info?.hardwareId === hardwareId) {
           setLocal({ health: healthFromLocal(info), test: isTestBase(info) });
           setInfoDeployment(deploymentFromInfo(info, hardwareId));
+          void adoptNameRef.current(info);
           setReachUrl(url);
           return;
         }
@@ -292,13 +310,14 @@ export default function BaseScreen() {
       const [info, status] = await Promise.all([getBaseInfo(BASE_HOTSPOT_URL).catch(() => null), getBaseStatus(BASE_HOTSPOT_URL)]);
       setLocal({ health: healthFromLocal(info, status), test: isTestBase(info) });
       if (info) setInfoDeployment(deploymentFromInfo(info, base.hardwareId));
+      await adoptName(info);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not reach the Base.');
     } finally {
       leaveHotspot();
       setBusy(false);
     }
-  }, [base]);
+  }, [base, adoptName]);
 
   /** The same check over Bluetooth: no change of Wi-Fi. Needs the setup code this phone already holds. */
   const checkBluetooth = async () => {
@@ -324,6 +343,7 @@ export default function BaseScreen() {
         const [info, status] = await Promise.all([t.info(), t.status().catch(() => undefined)]);
         setLocal({ health: healthFromLocal(info, status), test: isTestBase(info) });
         setInfoDeployment(deploymentFromInfo(info, base.hardwareId));
+        await adoptName(info);
       } finally {
         await t.close();
       }

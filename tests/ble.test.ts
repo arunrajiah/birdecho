@@ -185,6 +185,14 @@ describe('Bluetooth sign-in', () => {
     await transport.close();
   });
 
+  it('info and status asked together both come back (calls wait their turn)', async () => {
+    const { transport } = await signedIn(fakeBase([ev(1), ev(2)]));
+    const [info, status] = await Promise.all([transport.info(), transport.status()]);
+    assert.equal(info.name, 'Hill top');
+    assert.equal(status.queue?.pending, 2);
+    await transport.close();
+  });
+
   it('a wrong code is a SetupCodeError and nothing can be read', async () => {
     const base = fakeBase([ev(1)], { code: 'OTHER234' });
     const { link, ctl } = base.connect();
