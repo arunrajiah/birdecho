@@ -101,3 +101,24 @@ describe('Waiting for the Base on its hotspot', () => {
     assert.ok(HOTSPOT_POLL.timeoutMs >= 2 * 60_000);
   });
 });
+
+describe('findBases', () => {
+  it('finds a Base at an address it answered before, even when mDNS finds nothing', async () => {
+    const { findBases } = await import('../src/lib/baseDiscovery');
+    const realFetch = globalThis.fetch;
+    const asked: string[] = [];
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      const url = String(input);
+      asked.push(url);
+      if (url.startsWith('http://192.168.1.13/')) return new Response(JSON.stringify(info), { status: 200, headers: { 'content-type': 'application/json' } });
+      throw new TypeError('Network request failed');
+    }) as typeof fetch;
+    try {
+      const found = await findBases([], 1, ['http://192.168.1.13', null]);
+      assert.equal(found.length, 1);
+      assert.equal(found[0]?.url, 'http://192.168.1.13');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});

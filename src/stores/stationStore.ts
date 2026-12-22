@@ -69,6 +69,9 @@ interface StationState {
   /** Mark an existing station as a Base's own BirdNET-Go (hardware id of the Base). */
   linkStationToBase: (stationId: string, baseId: string) => Promise<void>;
 
+  /** A Base was renamed: its own BirdNET-Go station takes the new name. */
+  renameBaseStations: (baseId: string, name: string) => Promise<void>;
+
   /** Add (or update) a BirdNET-Pi station and make it active. */
   connectBirdNetPi: (hostUrl: string, stationName?: string) => Promise<void>;
 
@@ -235,6 +238,13 @@ export const useStationStore = create<StationState>((set, get) => ({
 
   linkStationToBase: async (stationId, baseId) => {
     const stations = get().stations.map((st) => (st.id === stationId ? { ...st, baseId } : st));
+    await storage.setStationList(stations);
+    set({ stations, ...deriveActive(stations, get().activeStationId) });
+  },
+
+  renameBaseStations: async (baseId, name) => {
+    if (!get().stations.some((st) => st.baseId === baseId && st.stationName !== name)) return;
+    const stations = get().stations.map((st) => (st.baseId === baseId ? { ...st, stationName: name } : st));
     await storage.setStationList(stations);
     set({ stations, ...deriveActive(stations, get().activeStationId) });
   },

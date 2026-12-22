@@ -22,7 +22,7 @@ import { getPhoneLocation } from '../src/lib/phoneLocation';
 import { getBases, saveBase } from '../src/lib/secureStorage';
 import { findBases } from '../src/lib/baseDiscovery';
 import { HOTSPOT_POLL, isBaseInfo, pollUntil, type FoundBase } from '../src/lib/baseFind';
-import { baseLocalUrl, planBaseStation } from '../src/lib/baseStation';
+import { baseApiUrlFor, baseLocalUrl, planBaseStation } from '../src/lib/baseStation';
 import { useStationStore } from '../src/stores/stationStore';
 
 type Step = 'code' | 'manual-join' | 'details' | 'working' | 'done';
@@ -117,8 +117,13 @@ export default function AddBaseScreen() {
     let live = true;
     setFound(null);
     void (async () => {
-      const known = (await getBases()).map((b) => b.ssid);
-      const list = await findBases([...known, baseId]).catch(() => []);
+      const saved = await getBases();
+      // Addresses a Base answered at before: saved Bases, and the hosts of Base stations (kept when a Base is forgotten).
+      const urls = [
+        ...saved.map((b) => b.address),
+        ...useStationStore.getState().stations.filter((st) => st.baseId).map((st) => (st.hostUrl ? baseApiUrlFor(st.hostUrl) : null)),
+      ];
+      const list = await findBases([...saved.map((b) => b.ssid), baseId], 5000, urls).catch(() => []);
       if (live) setFound(list);
     })();
     return () => {

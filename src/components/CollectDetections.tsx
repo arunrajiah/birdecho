@@ -2,11 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, TextInput, Platform, AppState } from 'react-native';
 import {
   BASE_HOTSPOT_URL,
-  BaseError,
-  ackDetections,
   canJoinHotspot,
   getBaseInfo,
-  getDetections,
   hotspotPassword,
   joinHotspot,
   leaveHotspot,
@@ -18,19 +15,18 @@ import { HOTSPOT_POLL, isBaseInfo, pollUntil } from '../lib/baseFind';
 import { SetupCodeError, StoreError, runPickup, type PickupProgress } from '../lib/pickup';
 import { fileOutbox, flushOutbox, getLastPickup, setLastPickup, waitingCounts, type LastPickup } from '../lib/outbox';
 import { ago } from '../lib/baseHealth';
+import { bluetoothTransport, wifiTransport, type BaseTransport } from '../lib/baseTransport';
+import { connectBase, findBase, prepareBluetooth } from '../lib/baseBle';
+import { BleBusyError } from '../lib/bleClient';
 
-type Phase = 'idle' | 'joining' | 'manual-join' | 'collecting' | 'uploading';
+type Phase = 'idle' | 'joining' | 'manual-join' | 'bluetooth' | 'collecting' | 'uploading';
 
 const heading = 'mt-6 mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
 
-function asPickupError(e: unknown): never {
-  if (e instanceof BaseError && (e.status === 403 || e.status === 429)) throw new SetupCodeError(e.message);
-  throw e;
-}
-
 /**
- * "Collect detections" for a Base with no 4G or Wi-Fi: join its hotspot, store each batch on the phone, then
- * acknowledge it. The outbox goes to Wildlife Network with the Base's own key whenever the phone is online.
+ * "Collect detections" for a Base with no 4G or Wi-Fi: join its hotspot (or connect by Bluetooth), store each
+ * batch on the phone, then acknowledge it. The outbox goes to Wildlife Network with the Base's own key whenever
+ * the phone is online. Both ways use the same pickup (runPickup) and outbox; see baseTransport.ts.
  */
 export default function CollectDetections({ base, onBaseChange }: { base: ManagedBase; onBaseChange: (b: ManagedBase) => void }) {
   const [phase, setPhase] = useState<Phase>('idle');
@@ -41,6 +37,7 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
   const [error, setError] = useState<string | null>(null);
   const [typedCode, setTypedCode] = useState('');
   const [askCode, setAskCode] = useState(!base.setupCode);
+  const [bleStep, setBleStep] = useState('');
   const cancelled = useRef(false);
   const hasKey = !!base.apiKey;
 
@@ -72,22 +69,25 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
     return r;
   }, [base.hardwareId, refresh]);
 
-  /** Collect over the hotspot: the phone must already be on it (joined by the app or by the user). */
+  /** Collect over a transport that is ready: the Base's Wi-Fi (the phone is on it) or a signed-in Bluetooth session. */
   const collect = useCallback(
-    async (code: string) => {
+    async (code: string, transport: BaseTransport = wifiTransport(BASE_HOTSPOT_URL, code)) => {
       setPhase('collecting');
       setProgress({ batches: 0, collected: 0 });
+      const wifi = transport.kind === 'wifi';
       try {
-        const info = await getBaseInfo(BASE_HOTSPOT_URL, 5000);
+        const info = await transport.info();
         if (info.hardwareId !== base.hardwareId) {
-          throw new Error(`This phone is on another Base's Wi-Fi (${info.name ?? info.hostname}). Join ${base.ssid || 'this Base\'s Wi-Fi'} and try again.`);
+          throw new Error(
+            wifi
+              ? `This phone is on another Base's Wi-Fi (${info.name ?? info.hostname}). Join ${base.ssid || 'this Base\'s Wi-Fi'} and try again.`
+              : `That is another Base (${info.name ?? info.hostname}).`,
+          );
         }
         const r = await runPickup({
-          fetchBatch: () => getDetections(BASE_HOTSPOT_URL, 500).catch(asPickupError),
+          fetchBatch: () => transport.fetchBatch(),
           store: (events) => fileOutbox.add(base.hardwareId, events),
-          ack: async (cursor) => {
-            await ackDetections(BASE_HOTSPOT_URL, code, cursor).catch(asPickupError);
-          },
+          ack: (cursor) => transport.ack(cursor),
           onProgress: setProgress,
           cancelled: () => cancelled.current,
         });
@@ -111,13 +111,14 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
         }
         setMessage(
           r.collected
-            ? `Collected ${r.collected} detections in ${r.batches} batches. ${Platform.OS === 'ios' ? 'Switch back to your usual Wi-Fi: they' : 'They'} upload as soon as the phone has internet.`
+            ? `Collected ${r.collected} detections in ${r.batches} batches. ${wifi && Platform.OS === 'ios' ? 'Switch back to your usual Wi-Fi: they' : 'They'} upload as soon as the phone has internet.`
             : 'Nothing was waiting on the Base.',
         );
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Could not collect from the Base.');
       } finally {
-        leaveHotspot();
+        await transport.close();
+        if (wifi) leaveHotspot();
         await refresh();
         setPhase('idle');
       }
@@ -147,6 +148,40 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
       }
     }
     setPhase('manual-join');
+  }
+
+  /** Collect over Bluetooth: no change of Wi-Fi. Permission is asked here, when the user chose it, not before. */
+  async function startBluetooth() {
+    setError(null);
+    setMessage(null);
+    if (!code) return setError('Type the 8 character setup code from the label on the Base.');
+    cancelled.current = false;
+    setPhase('bluetooth');
+    setBleStep('Checking Bluetooth');
+    try {
+      const ready = await prepareBluetooth();
+      if (ready === 'denied') {
+        throw new Error('BirdEcho needs permission to use Bluetooth (on Android: Nearby devices) to talk to the Base. Allow it in the phone\'s Settings for BirdEcho, or collect over Wi-Fi instead.');
+      }
+      if (ready === 'off') throw new Error('Bluetooth is off. Turn it on and try again, or collect over Wi-Fi instead.');
+      if (ready === 'unsupported') throw new Error('This phone has no Bluetooth Low Energy. Collect over Wi-Fi instead.');
+      setBleStep('Looking for the Base');
+      const device = await findBase(base.hardwareId);
+      if (!device) {
+        throw new Error('Could not find this Base over Bluetooth. Stand within about 10 m of it and try again. A Base needs its latest software for Bluetooth; Wi-Fi always works.');
+      }
+      setBleStep('Connecting');
+      const session = await connectBase(device, code);
+      await collect(code, bluetoothTransport(session));
+    } catch (e) {
+      if (e instanceof SetupCodeError) setAskCode(true);
+      setError(
+        e instanceof BleBusyError || e instanceof SetupCodeError || e instanceof Error
+          ? e.message
+          : 'Could not connect to the Base over Bluetooth. Collect over Wi-Fi instead.',
+      );
+      setPhase('idle');
+    }
   }
 
   // Joining by hand: wait until this Base answers on its hotspot, then collect.
@@ -251,6 +286,8 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
               <Text className="ml-3 flex-1 text-sm text-gray-700 dark:text-gray-200">
                 {phase === 'joining'
                   ? 'Joining the Base\'s Wi-Fi. Approve the connection when Android asks.'
+                  : phase === 'bluetooth'
+                    ? `Bluetooth: ${bleStep}`
                   : phase === 'uploading'
                     ? 'Uploading to Wildlife Network'
                     : `Collecting: ${progress.batches} batches, ${progress.collected} detections`}
@@ -265,6 +302,21 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
             <Pressable accessibilityRole="button" className="mt-3 items-center rounded-2xl bg-green-700 py-3.5 active:opacity-75" onPress={() => void start()}>
               <Text className="text-base font-semibold text-white">Collect detections</Text>
             </Pressable>
+          ) : null}
+          {phase === 'idle' ? (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                className="mt-2 items-center rounded-2xl border border-green-700 py-3 active:opacity-75"
+                onPress={() => void startBluetooth()}
+              >
+                <Text className="text-base font-semibold text-green-700 dark:text-green-300">Collect over Bluetooth</Text>
+              </Pressable>
+              <Text className="mt-1 ml-1 text-xs text-gray-500 dark:text-gray-400">
+                No need to change Wi-Fi: stand within about 10 m of the Base. BirdEcho uses Bluetooth only to talk to
+                your own Base, and asks for permission the first time.
+              </Text>
+            </>
           ) : null}
           {phase === 'idle' && (waiting ?? 0) > 0 ? (
             <Pressable accessibilityRole="button" className="mt-2 items-center py-2 active:opacity-75" onPress={() => void upload()}>

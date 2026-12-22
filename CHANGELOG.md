@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Collect over Bluetooth: collect a Wildlife Network Base's detections while standing within about 10 m of it, without changing the phone's Wi-Fi. Same pickup as over Wi-Fi: the detections go to the same outbox and upload to Wildlife Network the same way, and the Base keeps one queue for both, so a batch is never collected twice. Needs the Base's latest software (Bluetooth pickup). The app signs in with the setup code without sending it, and what the Base sends is encrypted. Wi-Fi pickup works as before.
+- Base page: Check over Bluetooth reads the Base's health without joining its Wi-Fi.
+- Bluetooth permission ("Nearby devices" on Android 12 and later, location on older Android; Bluetooth on iPhone) is asked only when you tap a Bluetooth option.
+
+### Fixed
+- Check over Bluetooth now also shows temperature, uptime, waiting uploads and free storage (the status request was refused because it was sent at the same moment as the info request).
+- Add a Base on home Wi-Fi: the search also tries the addresses a Base answered at before (including the BirdNET-Go station of a forgotten Base) and searches the network a second time when the first search finds nothing, so a Base on the same Wi-Fi is found more reliably.
+- Settings no longer says "See its health under Bases" when no Base is added; it says to add the Base instead.
+- A Base renamed on the Base itself shows its new name in the app the next time the app reads it, also for its BirdNET-Go station.
+
 ## [0.20.0] - 2026-11-27
 
 ### Added
