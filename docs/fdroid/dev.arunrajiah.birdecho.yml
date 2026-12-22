@@ -15,9 +15,9 @@ RepoType: git
 Repo: https://github.com/arunrajiah/birdecho.git
 
 Builds:
-  - versionName: 0.20.0
-    versionCode: 63
-    commit: eeeeef71ca51d9572488cdfc055294caab28a8b1
+  - versionName: 0.21.0
+    versionCode: 64
+    commit: 23894db7397081e5d7d88b93e226f71d66f9d8f3
     sudo:
       - echo "deb https://deb.debian.org/debian bookworm main" > /etc/apt/sources.list.d/bookworm.list
       - apt-get update
@@ -123,5 +123,5 @@ MaintainerNotes: |-
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
 UpdateCheckData: app.json|"versionCode":\s*(\d+)|.|"version":\s*"([\d.]+)"
-CurrentVersion: 0.20.0
-CurrentVersionCode: 63
+CurrentVersion: 0.21.0
+CurrentVersionCode: 64
