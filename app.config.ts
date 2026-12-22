@@ -76,6 +76,24 @@ const withoutLocationService: ConfigPlugin = (cfg) =>
     return c;
   });
 
+/**
+ * react-native-ble-plx's plugin adds ACCESS_COARSE/FINE_LOCATION as <uses-permission-sdk-23 maxSdkVersion="30">
+ * (location for Bluetooth scans before Android 12). expo-location and the library's own manifest already declare
+ * them without a limit, and Google Play rejects the same permission declared twice with different maxSdkVersions.
+ * BirdEcho needs location on every Android version anyway (where a Base stands), so the limited copies go.
+ */
+const withoutLimitedBleLocation: ConfigPlugin = (cfg) =>
+  withAndroidManifest(cfg, (c) => {
+    const manifest = c.modResults.manifest as typeof c.modResults.manifest & {
+      'uses-permission-sdk-23'?: { $: Record<string, string> }[];
+    };
+    const drop = new Set(['android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION']);
+    if (manifest['uses-permission-sdk-23']) {
+      manifest['uses-permission-sdk-23'] = manifest['uses-permission-sdk-23'].filter((x) => !drop.has(x.$['android:name']));
+    }
+    return c;
+  });
+
 const locationPlugins: NonNullable<ExpoConfig['plugins']> = !hasLocationModule
   ? []
   : [
@@ -163,4 +181,4 @@ const config: ExpoConfig = {
   owner: 'arunrajiah',
 };
 
-export default hasLocationModule ? withoutLocationService(config) : config;
+export default withoutLimitedBleLocation(hasLocationModule ? withoutLocationService(config) : config);
