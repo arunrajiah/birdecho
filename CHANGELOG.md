@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-22
+
 ### Added
 - Collect over Bluetooth: collect a Wildlife Network Base's detections while standing within about 10 m of it, without changing the phone's Wi-Fi. Same pickup as over Wi-Fi: the detections go to the same outbox and upload to Wildlife Network the same way, and the Base keeps one queue for both, so a batch is never collected twice. Needs the Base's latest software (Bluetooth pickup). The app signs in with the setup code without sending it, and what the Base sends is encrypted. Wi-Fi pickup works as before.
 - Base page: Check over Bluetooth reads the Base's health without joining its Wi-Fi.

@@ -1,0 +1,1 @@
+Collect a Wildlife Network Base's detections over Bluetooth, standing within about 10 m, without changing the phone's Wi-Fi. Check over Bluetooth shows the Base's health. Needs the Base's latest software. Also: Bases on home Wi-Fi are found more reliably, and a renamed Base shows its new name.
