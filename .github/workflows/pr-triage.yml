@@ -4,6 +4,9 @@ on:
   pull_request:
     types: [opened, ready_for_review]
 
+permissions:
+  contents: read
+
 jobs:
   # ── 1. Auto-assign maintainer as reviewer ──────────────────────────────────
   assign-reviewer:
@@ -13,7 +16,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Request review from @arunrajiah
-        uses: actions/github-script@v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             // Don't request review if the PR author is the maintainer
@@ -33,7 +36,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Apply label from branch name
-        uses: actions/github-script@v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const branch = context.payload.pull_request.head.ref;
@@ -86,7 +89,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Post welcome comment
-        uses: actions/github-script@v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const author = context.payload.pull_request.user.login;
