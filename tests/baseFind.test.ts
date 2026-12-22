@@ -116,7 +116,7 @@ describe('findBases', () => {
     try {
       const found = await findBases([], 1, ['http://192.168.1.13', null]);
       assert.equal(found.length, 1);
-      assert.equal(found[0].url, 'http://192.168.1.13');
+      assert.equal(found[0]?.url, 'http://192.168.1.13');
     } finally {
       globalThis.fetch = realFetch;
     }
