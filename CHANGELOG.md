@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Check over Bluetooth now also shows temperature, uptime, waiting uploads and free storage (the status request was refused because it was sent at the same moment as the info request).
+- Add a Base on home Wi-Fi: the search also tries the addresses a Base answered at before (including the BirdNET-Go station of a forgotten Base) and searches the network a second time when the first search finds nothing, so a Base on the same Wi-Fi is found more reliably.
+- Settings no longer says "See its health under Bases" when no Base is added; it says to add the Base instead.
 - A Base renamed on the Base itself shows its new name in the app the next time the app reads it, also for its BirdNET-Go station.
 
 ## [0.20.0] - 2026-11-27

@@ -219,7 +219,9 @@ export default function SettingsScreen() {
             <View className="mb-6 rounded-2xl bg-white dark:bg-gray-900 px-4 py-3.5">
               <Text className="text-[15px] font-medium text-gray-900 dark:text-gray-50">This Base already shares its detections</Text>
               <Text className="text-xs text-gray-400 mt-0.5">
-                It sends them to Wildlife Network itself, so there is nothing to set up here. See its health under Bases.
+                {bases.length > 0
+                  ? 'It sends them to Wildlife Network itself, so there is nothing to set up here. See its health under Bases.'
+                  : 'It sends them to Wildlife Network itself, so there is nothing to set up here. To see its health, add the Base with Add a device.'}
               </Text>
             </View>
           </>
