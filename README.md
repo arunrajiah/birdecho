@@ -87,7 +87,7 @@ New to BirdEcho? This 6 minute step by step video shows everything: trying the a
 - **Direct BirdNET-Pi support** — connect to a local BirdNET-Pi instance (both mcguirepr89 and Nachtzuster forks supported)
 - **Wildlife Network Base** (from v0.14): set up a Base from the phone. On home Wi-Fi BirdEcho finds it by itself; otherwise join its own Wi-Fi (Android does this for you, iPhone gets step by step instructions). Its bird feed is added automatically, and the Base page shows its health (microphone, temperature, signal, uploads waiting) and a "Test station" badge
 - **Collect detections** (from v0.15): a Base with no Wi-Fi or SIM keeps its detections; the phone collects them over the Base's Wi-Fi and uploads them to Wildlife Network once it has internet. Works for Bases this phone set up
-- **Collect over Bluetooth** (next release): the same pickup without changing the phone's Wi-Fi, standing within about 10 m of the Base. Also **Check over Bluetooth** for the Base's health. Needs the Base's latest software
+- **Collect over Bluetooth** (from v0.21): the same pickup without changing the phone's Wi-Fi, standing within about 10 m of the Base. Also **Check over Bluetooth** for the Base's health. Needs the Base's latest software
 - **Feed from Wildlife Network** (from v0.16): when the phone can't reach a Base on the local network, its Feed comes from Wildlife Network, merged without duplicates once the Base is back. Recordings play only on the same Wi-Fi as the Base
 - **Base page** (v0.17 to v0.20): change where a moved Base stands (using this phone's location, rounded to about 1 km), change its Wi-Fi at a new place, pause its email alerts, view its public page, and manage it from anywhere on wlnw.org
 - **Share with Wildlife Network**: a one-line install command for BirdNET-Pi and BirdNET-Go, and (from v0.13) whether your Pi is sending and when it last reported. From v0.19 a BirdNET-Go station can also be shared from the phone itself, with nothing to install on the station
@@ -109,6 +109,7 @@ New to BirdEcho? This 6 minute step by step video shows everything: trying the a
 ## Roadmap
 
 **Recently shipped**
+- 🔵 Collect detections and check a Base over Bluetooth, no Wi-Fi change needed (v0.21)
 - 📶 Base page: change Wi-Fi, change location, pause alerts, manage from anywhere (v0.17 to v0.20)
 - 📲 Share a BirdNET-Go station with Wildlife Network from the phone (v0.19)
 - 🌐 Feed from Wildlife Network when a Base is out of reach (v0.16)
