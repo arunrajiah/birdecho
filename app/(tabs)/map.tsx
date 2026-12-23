@@ -1,10 +1,11 @@
 /**
  * Map tab
  *
- * Renders all saved stations that have GPS coordinates as markers on an
- * interactive map.  Currently only BirdWeather stations carry coordinates
- * (fetched from the station API on connect).  BirdNET-Go and BirdNET-Pi
- * stations show a prompt instead of the map.
+ * Renders all saved stations that have a location as markers on an
+ * interactive map. BirdWeather stations carry coordinates from the station API;
+ * a station linked to a Wildlife Network Base uses the Base's location (set at
+ * setup or with "Change location", kept on this phone). Other BirdNET-Go and
+ * BirdNET-Pi stations have no location, so they are not shown.
  *
  * Tapping a marker opens a callout; tapping "Switch" in the callout makes
  * that station the active one.  Tapping "Open in Maps" hands off to the
@@ -21,12 +22,15 @@
  * before `expo prebuild` to enable the map.  iOS uses Apple Maps and needs no key.
  */
 
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { View, Text, Pressable, Linking, Platform, ScrollView } from 'react-native';
 import Constants from 'expo-constants';
 import { useStationStore } from '../../src/stores/stationStore';
 import type { SavedStation } from '../../src/types/station';
 import type { MappableStation } from '../../src/components/StationMap';
+import { getBases } from '../../src/lib/secureStorage';
+import { locateStations, type BaseLocation } from '../../src/lib/stationMap';
 
 // Android needs a Google Maps API key to mount MapView safely; iOS (Apple Maps)
 // does not. `hasGoogleMapsKey` is set in app.config.ts at prebuild time.
@@ -81,7 +85,7 @@ function StationList({
               {station.stationName}
             </Text>
             <Text className="text-xs text-gray-500 dark:text-gray-400">
-              {CONNECTION_BADGE[station.connectionType] ?? station.connectionType} ·{' '}
+              {station.baseId ? 'Wildlife Network Base' : (CONNECTION_BADGE[station.connectionType] ?? station.connectionType)} ·{' '}
               {station.latitude.toFixed(4)}, {station.longitude.toFixed(4)}
             </Text>
             <View className="flex-row gap-2 mt-3">
@@ -122,15 +126,22 @@ export default function MapScreen() {
   const activeStationId = useStationStore((s) => s.activeStationId);
   const switchStation = useStationStore((s) => s.switchStation);
 
-  // Only stations with coordinates appear on the map.
-  const mappableStations = useMemo(
-    () =>
-      stations.filter(
-        (s): s is MappableStation =>
-          typeof s.latitude === 'number' && typeof s.longitude === 'number',
-      ),
-    [stations],
+  // Bases live in SecureStore, not the station store: reload them whenever the tab is shown,
+  // so a location changed under Bases appears without restarting the app.
+  const [bases, setBases] = useState<BaseLocation[]>([]);
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      void getBases().then((all) => {
+        if (live) setBases(all);
+      });
+      return () => {
+        live = false;
+      };
+    }, []),
   );
+
+  const mappableStations: MappableStation[] = useMemo(() => locateStations(stations, bases), [stations, bases]);
 
   const handleSwitch = useCallback(
     (id: string) => {
@@ -142,39 +153,26 @@ export default function MapScreen() {
   // ── No stations with location data ─────────────────────────────────────────
   if (mappableStations.length === 0) {
     const hasBirdWeather = stations.some((s: SavedStation) => s.connectionType === 'birdweather');
+    const hasBase = stations.some((s: SavedStation) => !!s.baseId);
+    const [title, body] =
+      stations.length === 0
+        ? ['No station yet', 'Add a Wildlife Network Base or a BirdWeather station to see it here.']
+        : hasBase
+          ? ['Your Base has no location yet', 'Set it in Settings, under Bases, with "Change location".']
+          : hasBirdWeather
+            ? [
+                'Location not available',
+                'Your BirdWeather station has no public coordinates. This happens with private stations: check its settings on app.birdweather.com.',
+              ]
+            : [
+                'No location for this station',
+                'BirdNET-Go and BirdNET-Pi do not share where they are. Wildlife Network Bases and BirdWeather stations appear here.',
+              ];
     return (
-      <View className="flex-1 items-center justify-center bg-white px-8">
+      <View className="flex-1 items-center justify-center bg-gray-50 dark:bg-gray-950 px-8">
         <Text className="text-4xl mb-4">🗺️</Text>
-        {stations.length === 0 ? (
-          <>
-            <Text className="text-center text-base font-semibold text-gray-900 mb-2">
-              No station connected
-            </Text>
-            <Text className="text-center text-sm text-gray-400">
-              Connect a BirdWeather station to see where it is.
-            </Text>
-          </>
-        ) : hasBirdWeather ? (
-          <>
-            <Text className="text-center text-base font-semibold text-gray-900 mb-2">
-              Location data unavailable
-            </Text>
-            <Text className="text-center text-sm text-gray-400">
-              Your BirdWeather station does not appear to have GPS coordinates. This sometimes
-              happens with private stations. Check your station settings on app.birdweather.com.
-            </Text>
-          </>
-        ) : (
-          <>
-            <Text className="text-center text-base font-semibold text-gray-900 mb-2">
-              Locations available for BirdWeather stations
-            </Text>
-            <Text className="text-center text-sm text-gray-400">
-              BirdNET-Go and BirdNET-Pi stations do not expose GPS coordinates. Add a BirdWeather
-              station to see where it is.
-            </Text>
-          </>
-        )}
+        <Text className="text-center text-base font-semibold text-gray-900 dark:text-gray-100 mb-2">{title}</Text>
+        <Text className="text-center text-sm text-gray-500 dark:text-gray-400">{body}</Text>
       </View>
     );
   }
