@@ -31,3 +31,13 @@ export function locateStations(stations: SavedStation[], bases: BaseLocation[]):
   }
   return out;
 }
+
+/**
+ * Whether the Map tab is worth showing: some station has a location, or could get one (a Base, whose location
+ * can be set; a BirdWeather station, which says why it has none). Plain BirdNET-Go/Pi stations never have one.
+ */
+export function showMapTab(stations: SavedStation[], bases: BaseLocation[]): boolean {
+  if (stations.length === 0) return false;
+  if (locateStations(stations, bases).length > 0) return true;
+  return stations.some((s) => !!s.baseId || s.connectionType === 'birdweather');
+}

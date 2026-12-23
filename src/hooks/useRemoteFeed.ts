@@ -81,5 +81,5 @@ export function useRemoteFeed(baseId: string | undefined, sources: FeedSources, 
     else if (feed.isError && !feed.data) state = 'error';
     else state = 'ready';
   }
-  return { records: feed.data ?? [], state, hasKey };
+  return { records: feed.data ?? [], state, hasKey, checkedAt: feed.dataUpdatedAt };
 }

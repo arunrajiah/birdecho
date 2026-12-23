@@ -158,7 +158,7 @@ export default function MapScreen() {
       stations.length === 0
         ? ['No station yet', 'Add a Wildlife Network Base or a BirdWeather station to see it here.']
         : hasBase
-          ? ['Your Base has no location yet', 'Set it in Settings, under Bases, with "Change location".']
+          ? ['Your Base has no location yet', 'In Settings, tap Health next to your Base, then Change location.']
           : hasBirdWeather
             ? [
                 'Location not available',

@@ -435,7 +435,7 @@ export default function AddBaseScreen() {
             </Text>
           ) : null}
           <Text className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-            You can see its health in Settings, under Bases.
+            You can see its health in Settings: tap Health next to it.
           </Text>
           <Button title="Done" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { freshnessNote } from '../../src/lib/feedFreshness';
 import { Platform, View, Text, ActivityIndicator, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,6 +24,13 @@ import { BirdStationWidget } from '../../src/widgets/BirdStationWidget';
 import type { Detection } from '../../src/types/birdweather';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Newest timestamp among these detections (the list is not guaranteed sorted). */
+function newestRemote(records: Detection[]): string | undefined {
+  let best: string | undefined;
+  for (const r of records) if (!best || Date.parse(r.timestamp) > Date.parse(best)) best = r.timestamp;
+  return best;
+}
 
 export default function FeedScreen() {
   const isConnected = useStationStore((s) => s.isConnected);
@@ -239,7 +247,9 @@ export default function FeedScreen() {
                 ? 'Wildlife Network could not be reached either. Showing the detections already on this phone.'
                 : remote.state === 'unknown'
                   ? 'Its detections could not be found on Wildlife Network yet. Showing the detections already on this phone.'
-                  : 'Recordings play only on the same Wi-Fi as the station.'}
+                  : [freshnessNote(newestRemote(remote.records), remote.checkedAt), 'Recordings play only on the same Wi-Fi as the station.']
+                      .filter(Boolean)
+                      .join(' ')}
           </Text>
         </View>
       ) : isLoading && remoteShown ? (

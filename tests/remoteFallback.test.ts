@@ -70,6 +70,19 @@ describe('withRemoteFallback', () => {
     assert.match(calls[0] ?? "", /Bearer k1/);
   });
 
+  it('skips the station for a minute after it failed, so the next screen does not wait for its timeout', async () => {
+    __setBases([{ hardwareId: 'hw1', apiKey: 'k1' }]);
+    __setDeployments({ hw1: 'wildnetwork-base:abc' });
+    let localCalls = 0;
+    const slow = { ...failing(), fetchStats: async () => { localCalls++; throw new Error('No answer within 4 seconds.'); },
+      fetchSpecies: async () => { localCalls++; throw new Error('No answer within 4 seconds.'); } };
+    const a = withRemoteFallback(slow, 'hw1', feed([]));
+    await a.fetchStats();
+    assert.equal(localCalls, 1);
+    assert.equal((await a.fetchSpecies('Corvus splendens')).count, 2);
+    assert.equal(localCalls, 1);
+  });
+
   it('keeps the station error when Wildlife Network has nothing to go on', async () => {
     __setBases([]);
     __setDeployments({});

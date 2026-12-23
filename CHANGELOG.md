@@ -9,8 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Map: Wildlife Network Bases now appear on the map, at the location set on the Base (at setup or with Change location).
+- Feed: away from the Base, the note says how old its newest detection on Wildlife Network is and when the app last checked.
+
+### Changed
+- Settings: a Base and its station are one row under Stations, with Health next to it (the Bases list only shows Bases with no station saved).
+- The Map tab is hidden when no station has or can have a location (only BirdNET-Go or BirdNET-Pi stations).
 
 ### Fixed
+- Species pages open at once with the name and picture from the Species list, and away from the Base they no longer wait for the station's timeout on every screen.
 - Map: the empty map screen follows dark mode and says what to do for each kind of station.
 - Build: expo-constants and expo-linking are installed directly and expo-constants is no longer duplicated (expo-doctor).
 

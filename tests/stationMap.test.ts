@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { locateStations } from '../src/lib/stationMap';
+import { locateStations, showMapTab } from '../src/lib/stationMap';
 import type { SavedStation } from '../src/types/station';
 
 const st = (o: Partial<SavedStation>): SavedStation => ({ id: 'a', connectionType: 'birdnetgo', stationName: 'A', ...o });
@@ -21,5 +21,11 @@ describe('locateStations', () => {
       [{ hardwareId: 'hw2', name: 'B' }],
     );
     assert.equal(r.length, 0);
+  });
+  it('shows the Map tab for Bases and BirdWeather, not for plain BirdNET-Go/Pi or no station', () => {
+    assert.equal(showMapTab([], []), false);
+    assert.equal(showMapTab([st({}), st({ id: 'p', connectionType: 'birdnetpi' })], []), false);
+    assert.equal(showMapTab([st({ baseId: 'hw1' })], []), true);
+    assert.equal(showMapTab([st({ connectionType: 'birdweather' })], []), true);
   });
 });
