@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Tabs } from 'expo-router';
+import { getBases } from '../../src/lib/secureStorage';
+import { showMapTab, type BaseLocation } from '../../src/lib/stationMap';
 import { Ionicons } from '@expo/vector-icons';
 import { useColorScheme } from 'nativewind';
 import { useStationStore } from '../../src/stores/stationStore';
@@ -18,6 +21,17 @@ function tabIcon(active: IoniconName, inactive: IoniconName) {
 export default function TabsLayout() {
   const stationName = useStationStore((s) => s.stationName);
   const stationsCount = useStationStore((s) => s.stations.length);
+  const stations = useStationStore((s) => s.stations);
+  // Bases are re-read when the station list changes (a Base added, linked or removed).
+  const [bases, setBases] = useState<BaseLocation[]>([]);
+  useEffect(() => {
+    let live = true;
+    void getBases().then((b) => live && setBases(b));
+    return () => {
+      live = false;
+    };
+  }, [stations]);
+  const mapTab = showMapTab(stations, bases);
   const { colorScheme } = useColorScheme();
   // Species, Stats and Favorites load in the background once the Feed is up.
   usePrefetchTabs();
@@ -86,6 +100,8 @@ export default function TabsLayout() {
         options={{
           title: 'Map',
           tabBarLabel: 'Map',
+          // No station that has or can have a location (only BirdNET-Go/Pi): no Map tab.
+          href: mapTab ? undefined : null,
           tabBarIcon: tabIcon('map', 'map-outline'),
         }}
       />

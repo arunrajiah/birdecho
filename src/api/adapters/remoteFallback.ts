@@ -7,6 +7,8 @@ import { fetchStationFeed, resolveDeployment } from '../../lib/remoteFeed';
 export const FALLBACK_DAYS = 14;
 const FALLBACK_LIMIT = 5000;
 const CACHE_MS = 60_000;
+/** How long a station that did not answer is skipped before it is tried first again. */
+export const LOCAL_RETRY_MS = 60_000;
 
 const dayKey = (t: string | number | Date) => {
   const d = new Date(t);
@@ -81,10 +83,23 @@ export function withRemoteFallback(local: StationAdapter, baseId: string, f: typ
     return p;
   };
 
+  // After the station failed once, the next screens (a species page, Stats) go straight to Wildlife Network for a
+  // while instead of waiting for the station's timeout again; the station is tried again after LOCAL_RETRY_MS.
+  let localDownAt = 0;
   async function orRemote<T>(fromLocal: () => Promise<T>, fromRemote: (r: Detection[]) => T): Promise<T> {
+    if (Date.now() - localDownAt < LOCAL_RETRY_MS) {
+      try {
+        return fromRemote(await remote());
+      } catch {
+        // Wildlife Network failed too: try the station after all.
+      }
+    }
     try {
-      return await fromLocal();
+      const v = await fromLocal();
+      localDownAt = 0;
+      return v;
     } catch (err) {
+      localDownAt = Date.now();
       try {
         return fromRemote(await remote());
       } catch {

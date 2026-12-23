@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { View, Text, Image, ScrollView, ActivityIndicator, Pressable } from 'react-native';
 import { remoteImage } from '../../src/lib/remoteImage';
 import { useLocalSearchParams } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Species } from '../../src/types/birdweather';
 import { useApiAdapter } from '../../src/hooks/useApiAdapter';
 import { useFavoritesStore } from '../../src/stores/favoritesStore';
 import { useRareStore } from '../../src/stores/rareStore';
@@ -17,10 +18,21 @@ export default function SpeciesDetailScreen() {
   const toggleRare = useRareStore((s) => s.toggle);
   const rare = useRareStore((s) => s.speciesIds.includes(id));
 
+  // Opened from the Species list: show its name, picture and count at once while the page loads.
+  const queryClient = useQueryClient();
+  const fromList = (): Species | undefined => {
+    for (const [, list] of queryClient.getQueriesData<Species[]>({ queryKey: ['topSpecies', adapter?.cacheKey] })) {
+      const hit = list?.find((s) => s.id === id);
+      if (hit) return hit;
+    }
+    return undefined;
+  };
+
   const { data: species, isLoading } = useQuery({
     queryKey: [adapter?.cacheKey, 'species', id],
     queryFn: () => adapter!.fetchSpecies(id!),
     enabled: !!adapter && !!id,
+    placeholderData: fromList,
   });
 
   const { data: recentRecords } = useQuery({
@@ -110,6 +122,10 @@ export default function SpeciesDetailScreen() {
           {recentRecords.map((r) => (
             <RecordCard key={r.id} record={r} />
           ))}
+        </View>
+      ) : recentRecords === undefined ? (
+        <View className="mt-6 items-center">
+          <ActivityIndicator color="#1D5339" />
         </View>
       ) : null}
     </ScrollView>

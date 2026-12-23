@@ -28,18 +28,23 @@ function StationRow({
   isActive,
   onSwitch,
   onRemove,
+  base,
 }: {
   station: SavedStation;
   isActive: boolean;
   onSwitch: () => void;
   onRemove: () => void;
+  /** The saved Base this station runs on: one row for both, with a link to its health page. */
+  base?: { waiting: number; onOpen: () => void };
 }) {
   const typeLabel = CONNECTION_LABEL[station.connectionType] ?? station.connectionType;
   const subLabel =
     station.connectionType === 'birdweather'
       ? `${typeLabel} · ID ${station.bwStationId ?? '?'}`
-      : isBaseStation(station)
-        ? `Wildlife Network Base · ${station.hostUrl ?? typeLabel}`
+      : base && base.waiting > 0
+        ? `Wildlife Network Base · ${base.waiting} detections waiting to upload`
+        : isBaseStation(station)
+        ? 'Wildlife Network Base'
         : station.hostUrl
           ? `${typeLabel} · ${station.hostUrl}`
           : `${typeLabel} · sample data`;
@@ -71,6 +76,12 @@ function StationRow({
         </Text>
       </View>
 
+      {base ? (
+        <Pressable className="ml-3 px-2 py-1 active:opacity-60" hitSlop={8} onPress={base.onOpen} accessibilityRole="button">
+          <Text className="text-xs font-medium text-green-700 dark:text-green-400">Health ›</Text>
+        </Pressable>
+      ) : null}
+
       {/* Remove button */}
       <Pressable
         className="ml-3 px-2 py-1 active:opacity-60"
@@ -98,6 +109,14 @@ export default function SettingsScreen() {
   const activeIsBase = useStationStore((s) => isBaseStation(s.stations.find((st) => st.id === s.activeStationId)));
   const [bases, setBases] = useState<ManagedBase[]>([]);
   const [waiting, setWaiting] = useState<Record<string, number>>({});
+  const linked = new Set(stations.map((st) => st.baseId).filter(Boolean));
+  const lonelyBases = bases.filter((b) => !linked.has(b.hardwareId));
+  const baseFor = (st: SavedStation) => {
+    const b = st.baseId ? bases.find((x) => x.hardwareId === st.baseId) : undefined;
+    return b
+      ? { waiting: waiting[b.hardwareId] ?? 0, onOpen: () => router.push({ pathname: '/base/[id]', params: { id: b.deviceId || b.hardwareId } }) }
+      : undefined;
+  };
   useFocusEffect(useCallback(() => {
     void getBases().then(setBases);
     void waitingCounts().then(setWaiting).catch(() => undefined);
@@ -220,7 +239,7 @@ export default function SettingsScreen() {
               <Text className="text-[15px] font-medium text-gray-900 dark:text-gray-50">This Base already shares its detections</Text>
               <Text className="text-xs text-gray-400 mt-0.5">
                 {bases.length > 0
-                  ? 'It sends them to Wildlife Network itself, so there is nothing to set up here. See its health under Bases.'
+                  ? 'It sends them to Wildlife Network itself, so there is nothing to set up here. Tap Health next to it under Stations.'
                   : 'It sends them to Wildlife Network itself, so there is nothing to set up here. To see its health, add the Base with Add a device.'}
               </Text>
             </View>
@@ -244,11 +263,12 @@ export default function SettingsScreen() {
         )}
 
         {/* ── Bases ─────────────────────────────────────────────────────────── */}
-        {bases.length > 0 && (
+        {/* Only Bases with no station saved here: the others share one row with their station below. */}
+        {lonelyBases.length > 0 && (
           <>
             <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Bases</Text>
             <View className="mb-6 rounded-2xl bg-white dark:bg-gray-900 overflow-hidden">
-              {bases.map((b, i) => (
+              {lonelyBases.map((b, i) => (
                 <Pressable
                   key={b.hardwareId}
                   accessibilityRole="button"
@@ -284,6 +304,7 @@ export default function SettingsScreen() {
                     }
                   }}
                   onRemove={() => void confirmRemove(station)}
+                  base={baseFor(station)}
                 />
               </View>
             ))}
