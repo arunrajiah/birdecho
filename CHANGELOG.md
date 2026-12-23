@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Away from a Base's Wi-Fi, Species, Stats, the Today box and species pages show the Base's last 14 days from Wildlife Network instead of an error.
+- Detections from Wildlife Network show the species' English name and picture.
+
 ## [0.21.0] - 2026-12-22
 
 ### Added

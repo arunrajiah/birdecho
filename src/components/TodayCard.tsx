@@ -30,7 +30,9 @@ export default function TodayCard({ latest, timezone }: { latest?: Detection; ti
           <Text className="text-4xl font-bold text-white">
             {stats ? stats.uniqueSpecies.toLocaleString() : '–'}
           </Text>
-          <Text className="text-xs text-green-200">species all time</Text>
+          <Text className="text-xs text-green-200">
+            {stats?.fromNetworkDays ? `species in ${stats.fromNetworkDays} days` : 'species all time'}
+          </Text>
         </View>
       </View>
       {latest ? (
