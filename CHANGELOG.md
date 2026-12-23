@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Map: Wildlife Network Bases now appear on the map, at the location set on the Base (at setup or with Change location).
+
+### Fixed
+- Map: the empty map screen follows dark mode and says what to do for each kind of station.
+- Build: expo-constants and expo-linking are installed directly and expo-constants is no longer duplicated (expo-doctor).
+
 ## [0.22.0] - 2026-12-23
 
 ### Fixed

@@ -75,7 +75,7 @@ function StationCallout({
           {station.stationName}
         </Text>
         <Text style={{ fontSize: 12, color: '#7A766B' }}>
-          {CONNECTION_BADGE[station.connectionType] ?? station.connectionType}
+          {station.baseId ? 'Wildlife Network Base' : (CONNECTION_BADGE[station.connectionType] ?? station.connectionType)}
         </Text>
 
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>

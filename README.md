@@ -82,7 +82,7 @@ New to BirdEcho? This 6 minute step by step video shows everything: trying the a
 ### Stations
 - **"What do you have?"** (from v0.12): the first screen asks what you have (a Wildlife Network Base, a BirdWeather station, BirdNET-Pi, BirdNET-Go, your own DIY device, or nothing yet) and takes you to the right setup
 - **Multi-station support** — monitor any number of BirdWeather, BirdNET-Go, and BirdNET-Pi stations from one app; switch with a tap from Settings
-- **Station map** — all your BirdWeather stations on an interactive map; tap a marker to switch stations or open in Apple/Google Maps
+- **Station map** — your Wildlife Network Bases (at the location set on the Base) and BirdWeather stations on an interactive map; tap a marker to switch stations or open in Apple/Google Maps
 - **Direct BirdNET-Go support** — connect over your home network; no BirdWeather account needed
 - **Direct BirdNET-Pi support** — connect to a local BirdNET-Pi instance (both mcguirepr89 and Nachtzuster forks supported)
 - **Wildlife Network Base** (from v0.14): set up a Base from the phone. On home Wi-Fi BirdEcho finds it by itself; otherwise join its own Wi-Fi (Android does this for you, iPhone gets step by step instructions). Its bird feed is added automatically, and the Base page shows its health (microphone, temperature, signal, uploads waiting) and a "Test station" badge
