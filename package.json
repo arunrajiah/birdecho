@@ -27,9 +27,11 @@
     "expo-application": "^7.0.8",
     "expo-av": "~16.0.8",
     "expo-build-properties": "^1.0.10",
+    "expo-constants": "~18.0.14",
     "expo-crypto": "~15.0.9",
     "expo-file-system": "^19.0.24",
     "expo-intent-launcher": "^13.0.8",
+    "expo-linking": "~8.0.12",
     "expo-location": "~19.0.8",
     "expo-network": "~8.0.8",
     "expo-notifications": "~0.32.16",
@@ -63,5 +65,12 @@
     "tailwindcss": "^3.4.19",
     "typescript": "~5.9.2"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "install": {
+      "exclude": [
+        "expo-notifications"
+      ]
+    }
+  }
 }
