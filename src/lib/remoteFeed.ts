@@ -25,6 +25,7 @@ export interface WnEventFeature {
     t?: string;
     sci?: string | null;
     common?: string | null;
+    img?: string | null;
     conf?: number | null;
     source?: string;
     deployment?: string | null;
@@ -66,6 +67,7 @@ export function remoteDetection(f: WnEventFeature): Detection | null {
     scientificName: p.sci,
     timestamp: p.t,
     confidence: typeof p.conf === 'number' ? p.conf : 0,
+    ...(typeof p.img === 'string' && p.img.startsWith('https://') ? { imageUrl: p.img } : {}),
     remote: true,
   };
 }

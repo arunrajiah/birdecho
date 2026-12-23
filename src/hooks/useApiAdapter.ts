@@ -4,6 +4,7 @@ import { createBirdWeatherAdapter } from '../api/adapters/birdweather';
 import { createBirdNetGoAdapter } from '../api/adapters/birdnetgo';
 import { createBirdNetPiAdapter } from '../api/adapters/birdnetpi';
 import { createDemoAdapter } from '../api/adapters/demo';
+import { withRemoteFallback } from '../api/adapters/remoteFallback';
 import type { StationAdapter } from '../api/adapter';
 
 /**
@@ -22,13 +23,16 @@ export function useApiAdapter(): StationAdapter | null {
   // between two stations that share the same connectionType/stationId/hostUrl
   // (unlikely in practice, but correct in principle).
   const activeStationId = useStationStore((s) => s.activeStationId);
+  // A station on a Wildlife Network Base falls back to the Base's uploads when it is out of reach.
+  const baseId = useStationStore((s) => s.stations.find((st) => st.id === s.activeStationId)?.baseId);
 
   return useMemo(() => {
     if (connectionType === 'demo') {
       return createDemoAdapter();
     }
     if (connectionType === 'birdnetgo' && hostUrl) {
-      return createBirdNetGoAdapter(hostUrl);
+      const local = createBirdNetGoAdapter(hostUrl);
+      return baseId ? withRemoteFallback(local, baseId) : local;
     }
     if (connectionType === 'birdnetpi' && hostUrl) {
       return createBirdNetPiAdapter(hostUrl);
@@ -38,5 +42,5 @@ export function useApiAdapter(): StationAdapter | null {
     }
     return null;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connectionType, stationId, hostUrl, activeStationId]);
+  }, [connectionType, stationId, hostUrl, activeStationId, baseId]);
 }

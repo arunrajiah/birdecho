@@ -28,6 +28,8 @@ export interface Stats {
   totalRecords: number;
   uniqueSpecies: number;
   recordsToday: number;
+  /** Set when the station was out of reach and these come from Wildlife Network: they cover only this many days. */
+  fromNetworkDays?: number;
 }
 
 export interface Species {

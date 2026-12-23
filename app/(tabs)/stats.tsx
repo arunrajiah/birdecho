@@ -151,9 +151,18 @@ export default function StatsScreen() {
     <ScrollView className="flex-1 bg-gray-50 dark:bg-gray-950">
       <View className="px-4 pt-2 pb-6">
 
+        {stats.fromNetworkDays ? (
+          <Text className="mb-3 text-sm text-gray-500 dark:text-gray-400">
+            Station out of reach: these are its last {stats.fromNetworkDays} days on Wildlife Network.
+          </Text>
+        ) : null}
+
         {/* Headline numbers */}
         <View className="flex-row gap-3">
-          <StatCard label="Total records" value={stats.totalRecords.toLocaleString()} />
+          <StatCard
+            label={stats.fromNetworkDays ? `Records (${stats.fromNetworkDays} days)` : 'Total records'}
+            value={stats.totalRecords.toLocaleString()}
+          />
           <StatCard label="Unique species" value={stats.uniqueSpecies} />
           <StatCard label="Today" value={stats.recordsToday} />
         </View>
