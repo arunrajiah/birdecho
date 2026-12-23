@@ -1,0 +1,1 @@
+Wildlife Network Bases now show on the Map at their location. Species pages open at once, also away from the Base. Settings lists a Base and its station as one row with a Health link. Away from the Base, the Feed says how old the newest detection is. The Map tab is hidden when no station has a location.

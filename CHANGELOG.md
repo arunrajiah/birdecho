@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-23
+
 ### Added
 - Map: Wildlife Network Bases now appear on the map, at the location set on the Base (at setup or with Change location).
 - Feed: away from the Base, the note says how old its newest detection on Wildlife Network is and when the app last checked.
