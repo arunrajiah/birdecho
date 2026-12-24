@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-24
+
+### Added
+- Base page: Change name renames the Base from the phone (on the Base's Wi-Fi or the same Wi-Fi as the Base). BirdEcho renames its saved Base and station at once, and Wildlife Network shows the new name after the Base's next detection.
+
 ## [0.23.0] - 2026-12-23
 
 ### Added

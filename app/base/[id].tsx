@@ -422,21 +422,30 @@ export default function BaseScreen() {
         Bluetooth needs no change of Wi-Fi: stand within about 10 m.
       </Text>
 
-      <Text className={heading}>Location</Text>
+      <Text className={heading}>Name and location</Text>
       {reachUrl === undefined ? (
         <ActivityIndicator className="my-2 self-start" color="#347F57" />
       ) : reachUrl ? (
-        <Pressable
-          accessibilityRole="button"
-          className="items-center rounded-2xl border border-green-700 dark:border-green-400 py-3.5 active:opacity-75"
-          onPress={() => router.push({ pathname: '/base-location', params: { id: base.hardwareId, url: reachUrl } })}
-        >
-          <Text className="text-base font-semibold text-green-700 dark:text-green-300">Change location</Text>
-        </Pressable>
+        <View className="flex-row gap-3">
+          <Pressable
+            accessibilityRole="button"
+            className="flex-1 items-center rounded-2xl border border-green-700 dark:border-green-400 py-3.5 active:opacity-75"
+            onPress={() => router.push({ pathname: '/base-name', params: { id: base.hardwareId, url: reachUrl } })}
+          >
+            <Text className="text-base font-semibold text-green-700 dark:text-green-300">Change name</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            className="flex-1 items-center rounded-2xl border border-green-700 dark:border-green-400 py-3.5 active:opacity-75"
+            onPress={() => router.push({ pathname: '/base-location', params: { id: base.hardwareId, url: reachUrl } })}
+          >
+            <Text className="text-base font-semibold text-green-700 dark:text-green-300">Change location</Text>
+          </Pressable>
+        </View>
       ) : (
         <>
           <Text className="ml-1 text-sm text-gray-600 dark:text-gray-300">
-            To change the Base&apos;s location after moving it, connect this phone to the Base&apos;s Wi-Fi or to the same Wi-Fi as the Base.
+            To rename the Base, or change its location after moving it, connect this phone to the Base&apos;s Wi-Fi or to the same Wi-Fi as the Base.
           </Text>
           <Pressable accessibilityRole="button" className="mt-2 ml-1 self-start" onPress={() => setProbeRun((n) => n + 1)}>
             <Text className="text-sm font-semibold text-green-700 dark:text-green-300">Check again</Text>
