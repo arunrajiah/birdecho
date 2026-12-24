@@ -110,7 +110,7 @@ New to BirdEcho? This 6 minute step by step video shows everything: trying the a
 
 **Recently shipped**
 - 🔵 Collect detections and check a Base over Bluetooth, no Wi-Fi change needed (v0.21)
-- 📶 Base page: change Wi-Fi, change location, pause alerts, manage from anywhere (v0.17 to v0.20)
+- 📶 Base page: change Wi-Fi, change name, change location, pause alerts, manage from anywhere (v0.17 to v0.20)
 - 📲 Share a BirdNET-Go station with Wildlife Network from the phone (v0.19)
 - 🌐 Feed from Wildlife Network when a Base is out of reach (v0.16)
 - 📦 Collect detections from a Base with no internet (v0.15)
