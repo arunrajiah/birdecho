@@ -1,0 +1,1 @@
+Safer Wildlife Network Base connections: the app no longer sends the setup code over Wi-Fi to new Bases, only talks to Bases on your own network, and shows the address before sending your Wi-Fi password. Supports the longer setup codes of new Bases.
