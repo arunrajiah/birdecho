@@ -160,7 +160,7 @@ export default function WildNetworkScreen() {
   }
 
   const canPhoneShare = station.connectionType === 'birdnetgo' && !!station.hostUrl;
-  const command = apiKey ? installCommand(apiKey, deviceId, station.connectionType, share?.lastTime) : null;
+  const command = apiKey ? installCommand(deviceId, station.connectionType, share?.lastTime) : null;
   const phoneShare = canPhoneShare ? (
     <PhoneShare
       stationId={station.id}
@@ -203,7 +203,8 @@ export default function WildNetworkScreen() {
             <Text className="mb-3 text-sm text-gray-600 dark:text-gray-300">
               Open a terminal on the Pi running {station.stationName} (for example over SSH) and
               paste this command. It installs the agent and starts sending. Run it on the computer that runs
-              BirdNET, not on this phone. Below, this page shows when the first detections arrive.
+              BirdNET, not on this phone. When it asks for the device key, paste the key below (it is not shown
+              as you paste it). Below, this page shows when the first detections arrive.
             </Text>
             <View className="mb-3 rounded-2xl bg-white dark:bg-gray-900 p-4">
               <Text selectable className="font-mono text-xs text-gray-800 dark:text-gray-200">
@@ -216,9 +217,23 @@ export default function WildNetworkScreen() {
             >
               <Text className="text-sm font-semibold text-white">Share or copy command</Text>
             </Pressable>
+            <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              Device key
+            </Text>
+            <View className="mb-3 rounded-2xl bg-white dark:bg-gray-900 p-4">
+              <Text selectable className="font-mono text-xs text-gray-800 dark:text-gray-200">
+                {apiKey}
+              </Text>
+            </View>
+            <Pressable
+              className="mb-3 items-center rounded-2xl border border-green-700 py-3.5 active:opacity-75"
+              onPress={() => void Share.share({ message: apiKey ?? '' })}
+            >
+              <Text className="text-sm font-semibold text-green-700 dark:text-green-500">Share or copy key</Text>
+            </Pressable>
             <Text className="mb-6 px-1 text-xs text-gray-400">
-              The command contains this station&apos;s device key. Keep it to yourself and run it on
-              one Pi only.
+              The key works like a password for this station. Keep it to yourself and use it on one Pi
+              only. The installer asks for it, so it is not saved in the Pi&apos;s command history.
             </Text>
             {deviceId ? <StationStatus deviceId={deviceId} /> : null}
           </>

@@ -89,18 +89,16 @@ export async function fetchNear(): Promise<{ lat: number; lon: number; city: str
 }
 
 /**
- * Install command for the Pi. WDX_KEY and, when known, WDX_DEVICE_ID (turns on health reports) are set; the installer
- * detects the source and database path itself (setting WDX_SOURCE would skip path detection).
+ * The one-line installer for wdx-agent. The key is not in the command: WDX_KEY_PROMPT=1 makes the installer ask for it
+ * without showing it, so it stays out of the Pi's shell history. WDX_DEVICE_ID, when known, turns on health reports.
+ * With the station's kind it adds WDX_SOURCE, so the installer looks for that database (in the usual folders, Docker
+ * volumes and NAS shares) instead of guessing.
  */
-/**
- * The one-line installer for wdx-agent. With the station's kind it adds WDX_SOURCE, so the installer looks for that
- * database (in the usual folders, Docker volumes and NAS shares) instead of guessing.
- */
-export function installCommand(apiKey: string, deviceId?: string | null, kind?: string | null, sharedUntil?: string | null): string {
+export function installCommand(deviceId?: string | null, kind?: string | null, sharedUntil?: string | null): string {
   const source = kind === 'birdnetgo' ? 'birdnet-go' : kind === 'birdnetpi' ? 'birdnet-pi' : null;
   // After sharing from the phone: same station id (the device id) and skip what the phone already sent.
   const shared = sharedUntil && deviceId ? ` WDX_STATION_ID=${deviceId} WDX_START_AFTER=${sharedUntil}` : '';
-  return `curl -fsSL ${WILDNETWORK_BASE}/agent/install.sh | WDX_KEY=${apiKey}${deviceId ? ` WDX_DEVICE_ID=${deviceId}` : ''}${source ? ` WDX_SOURCE=${source}` : ''}${shared} bash`;
+  return `curl -fsSL ${WILDNETWORK_BASE}/agent/install.sh | WDX_KEY_PROMPT=1${deviceId ? ` WDX_DEVICE_ID=${deviceId}` : ''}${source ? ` WDX_SOURCE=${source}` : ''}${shared} bash`;
 }
 
 // ─── Read side: Wildlife Network context for the station's area ───────────────────

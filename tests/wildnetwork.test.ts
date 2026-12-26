@@ -34,10 +34,13 @@ describe('Wildlife Network species alerts', () => {
 
 describe('Wildlife Network station status', () => {
   it('puts the device id in the install command when known', () => {
-    assert.equal(installCommand('wn_k'), 'curl -fsSL https://wlnw.org/agent/install.sh | WDX_KEY=wn_k bash');
-    assert.equal(installCommand('wn_k', 'dev_1'), 'curl -fsSL https://wlnw.org/agent/install.sh | WDX_KEY=wn_k WDX_DEVICE_ID=dev_1 bash');
-    assert.equal(installCommand('wn_k', 'dev_1', 'birdnetgo'), 'curl -fsSL https://wlnw.org/agent/install.sh | WDX_KEY=wn_k WDX_DEVICE_ID=dev_1 WDX_SOURCE=birdnet-go bash');
-    assert.equal(installCommand('wn_k', null, 'birdnetpi'), 'curl -fsSL https://wlnw.org/agent/install.sh | WDX_KEY=wn_k WDX_SOURCE=birdnet-pi bash');
+    assert.equal(installCommand(), 'curl -fsSL https://wlnw.org/agent/install.sh | WDX_KEY_PROMPT=1 bash');
+    assert.equal(installCommand('dev_1'), 'curl -fsSL https://wlnw.org/agent/install.sh | WDX_KEY_PROMPT=1 WDX_DEVICE_ID=dev_1 bash');
+    assert.equal(installCommand('dev_1', 'birdnetgo'), 'curl -fsSL https://wlnw.org/agent/install.sh | WDX_KEY_PROMPT=1 WDX_DEVICE_ID=dev_1 WDX_SOURCE=birdnet-go bash');
+    assert.equal(installCommand(null, 'birdnetpi'), 'curl -fsSL https://wlnw.org/agent/install.sh | WDX_KEY_PROMPT=1 WDX_SOURCE=birdnet-pi bash');
+  });
+  it('keeps the key out of the install command', () => {
+    assert.ok(!installCommand('dev_1', 'birdnetgo', '2026-12-01T00:00:00Z').includes('WDX_KEY='));
   });
   it('reads the last report of this device only', async () => {
     const f = (async () => new Response(JSON.stringify({ devices: [{ id: 'a', lastReport: '2026-11-16T10:00:00Z' }, { id: 'b', lastReport: null }] }))) as unknown as typeof fetch;
