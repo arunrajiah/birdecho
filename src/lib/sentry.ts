@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react-native';
+import { scrubEvent } from './scrub';
 
 export function initSentry(): void {
   const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
@@ -12,23 +13,14 @@ export function initSentry(): void {
     tracesSampleRate,
     environment: process.env.NODE_ENV ?? 'development',
 
-    // H-2 / M-2: Strip the X-Auth-Token header and any 'token' query param from
-    // outgoing Sentry events so credentials never appear in breadcrumbs or requests.
+    // Credentials, Base setup codes, Wi-Fi passwords and exact coordinates never leave the phone in a report:
+    // headers, URLs, request bodies, messages, extra data and breadcrumbs all go through scrubEvent (scrub.ts).
+    sendDefaultPii: false,
     beforeSend(event) {
-      if (event.request?.headers) {
-        delete event.request.headers['X-Auth-Token'];
-        delete event.request.headers['x-auth-token'];
-      }
-      if (event.request?.url) {
-        try {
-          const u = new URL(event.request.url);
-          u.searchParams.delete('token');
-          event.request.url = u.toString();
-        } catch {
-          // URL parse failed — leave as-is
-        }
-      }
-      return event;
+      return scrubEvent(event);
+    },
+    beforeBreadcrumb(breadcrumb) {
+      return scrubEvent(breadcrumb);
     },
   });
 }

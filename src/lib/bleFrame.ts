@@ -121,10 +121,18 @@ export interface SessionKeys {
   tag: Uint8Array;
 }
 
-/** Same as bleproto.session_keys: the code is trimmed and upper-cased like the Wi-Fi API does. */
+const derive = (k: Uint8Array): SessionKeys => ({
+  phone: mac(k, enc.encode('phone')), base: mac(k, enc.encode('base')), enc: mac(k, enc.encode('enc')), tag: mac(k, enc.encode('tag')),
+});
+
+/** Version 1 (Bases before 0.5.0), same as bleproto.session_keys: keyed with the code itself (no spaces or dashes, upper case). */
 export function sessionKeys(code: string, baseNonce: Uint8Array, phoneNonce: Uint8Array): SessionKeys {
-  const k = mac(enc.encode(code.trim().toUpperCase()), enc.encode('wlnw-ble-1'), baseNonce, phoneNonce);
-  return { phone: mac(k, enc.encode('phone')), base: mac(k, enc.encode('base')), enc: mac(k, enc.encode('enc')), tag: mac(k, enc.encode('tag')) };
+  return derive(mac(enc.encode(code.replace(/[\s-]/g, '').toUpperCase()), enc.encode('wlnw-ble-1'), baseNonce, phoneNonce));
+}
+
+/** Version 2, same as bleproto.session_keys_v2: keyed with setupKey(code, salt) from baseAuth.ts (scrypt). */
+export function sessionKeysV2(key: Uint8Array, baseNonce: Uint8Array, phoneNonce: Uint8Array): SessionKeys {
+  return derive(mac(key, enc.encode('wlnw-ble-2'), baseNonce, phoneNonce));
 }
 
 const u16 = (n: number) => new Uint8Array([(n >> 8) & 0xff, n & 0xff]);

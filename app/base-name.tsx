@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { configureBase, getBaseInfo, type BaseInfo } from '../src/lib/base';
+import { configureBase, getBaseInfo, localBaseUrlOrUndefined, type BaseInfo } from '../src/lib/base';
 import { getBases, saveBase, type ManagedBase } from '../src/lib/secureStorage';
 import { locationErrorMessage, pickSetupCode } from '../src/lib/baseLocation';
 import { NAME_CHANGE_NOTE, NAME_MAX, buildNameRequest } from '../src/lib/baseName';
@@ -18,7 +18,9 @@ const hint = 'mb-4 text-xs text-gray-500 dark:text-gray-400';
  * Network follows it; this phone renames its saved Base and station at once.
  */
 export default function BaseNameScreen() {
-  const { id, url } = useLocalSearchParams<{ id: string; url: string }>();
+  const { id, url: linkUrl } = useLocalSearchParams<{ id: string; url: string }>();
+  // Only an address a Base can have (private network or .local) ever gets the setup code; a link could name any.
+  const url = localBaseUrlOrUndefined(linkUrl);
   const renameBaseStations = useStationStore((s) => s.renameBaseStations);
   const [base, setBase] = useState<ManagedBase | null>(null);
   const [info, setInfo] = useState<BaseInfo | null>(null);
@@ -40,6 +42,10 @@ export default function BaseNameScreen() {
   }, [id]);
 
   useEffect(() => {
+    if (linkUrl && !url) setError('This link names an address outside your own network, so BirdEcho does not send anything there. Open the Base from its page in BirdEcho instead.');
+  }, [linkUrl, url]);
+
+  useEffect(() => {
     if (!base || !url) return;
     void getBaseInfo(url, 5000)
       .then((i) => {
@@ -57,7 +63,7 @@ export default function BaseNameScreen() {
     const req = buildNameRequest(name, current, base.setupCode, askCode ? code : '');
     if (!req.ok) return setError(req.error);
     const next = req.value.config.name!;
-    Alert.alert('Rename the Base?', `${current ?? base.name} becomes ${next}. ${NAME_CHANGE_NOTE}`, [
+    Alert.alert('Rename the Base?', `${current ?? base.name} becomes ${next}. ${NAME_CHANGE_NOTE}\n\nSent to the Base at ${url}.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Rename',
@@ -133,7 +139,7 @@ export default function BaseNameScreen() {
       {askCode ? (
         <>
           <Text className={label}>Setup code</Text>
-          <TextInput className={input} value={code} onChangeText={setCode} placeholder="ABCD EFGH" autoCapitalize="characters" autoCorrect={false} maxLength={11} />
+          <TextInput className={input} value={code} onChangeText={setCode} placeholder="ABCD-EFGH-JK23" autoCapitalize="characters" autoCorrect={false} maxLength={16} />
           <Text className={hint}>On the label on the Base, and in wildnetwork-setup.txt on its SD card. It stays on this phone and is only sent to the Base.</Text>
         </>
       ) : null}

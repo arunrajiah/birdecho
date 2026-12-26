@@ -15,7 +15,7 @@ import {
   type PickupBatch,
   type PickupEvent,
 } from '../src/lib/pickup';
-import { ackDetections, getDetections } from '../src/lib/baseApi';
+import { ackDetections, forgetBaseAuth, getDetections } from '../src/lib/baseApi';
 
 const ev = (n: number): PickupEvent => ({ wdx: '0.2', eventId: `wildnetwork-base:wnb_1:d${n}`, source: { system: 'wildnetwork-base' } });
 const noSleep = async () => undefined;
@@ -195,8 +195,10 @@ describe('Outbox', () => {
 
 describe('Base pickup API', () => {
   it('asks for a batch and acknowledges with the cursor and the setup code', async () => {
+    forgetBaseAuth();
     const calls: { url: string; method: string; code: string | null; body: unknown }[] = [];
     globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
+      if (url.endsWith('/api/info')) return new Response('{"hardwareId":"x","model":"wildnetwork-base"}', { status: 200 });   // an older Base: no auth
       calls.push({ url, method: init.method ?? 'GET', code: new Headers(init.headers).get('x-setup-code'), body: init.body ? JSON.parse(String(init.body)) : null });
       const body = url.includes('/api/ack') ? { ok: true, advanced: true } : { cursor: { d: 4 }, events: [ev(4)] };
       return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
