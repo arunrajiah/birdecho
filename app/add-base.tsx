@@ -16,6 +16,7 @@ import {
   routeToBase,
   ssidFor,
   type BaseInfo,
+  SETUP_CODE_HELP,
 } from '../src/lib/base';
 import { registerDevice } from '../src/lib/wildnetwork';
 import { getPhoneLocation } from '../src/lib/phoneLocation';
@@ -160,7 +161,7 @@ export default function AddBaseScreen() {
 
   async function connect() {
     setError(null);
-    if (!setupCode) return setError('The setup code is 8 letters and digits, printed on the label.');
+    if (!setupCode) return setError(SETUP_CODE_HELP);
     try {
       if (onHomeWifi) {
         const url = address.trim().replace(/\/$/, '');
@@ -334,7 +335,7 @@ export default function AddBaseScreen() {
             </>
           )}
           <Text className={label}>Setup code</Text>
-          <TextInput className={input} value={code} onChangeText={setCode} placeholder="ABCD EFGH" autoCapitalize="characters" autoCorrect={false} maxLength={11} />
+          <TextInput className={input} value={code} onChangeText={setCode} placeholder="ABCD-EFGH-JK23" autoCapitalize="characters" autoCorrect={false} maxLength={16} />
           <Text className={hint}>The code stays on this phone and is only sent to the Base.</Text>
           {error ? <Text className="mb-3 text-sm text-red-600">{error}</Text> : null}
           <Button title="Connect to the Base" onPress={() => void connect()} />

@@ -15,6 +15,7 @@ import {
   parseHeader,
   seal,
   sessionKeys,
+  sessionKeysV2,
   splitFrames,
   toBase64,
   toHex,
@@ -22,10 +23,12 @@ import {
 } from '../src/lib/bleFrame';
 import { BleBusyError, BleSession, BleTimeoutError, type BleLink } from '../src/lib/bleClient';
 import { bluetoothTransport, type BaseTransport } from '../src/lib/baseTransport';
+import { KDF, setupKey } from '../src/lib/baseAuth';
 import { SetupCodeError, dedupeEvents, runPickup, uploadBase, type OutboxEntry, type OutboxStore, type PickupEvent } from '../src/lib/pickup';
 
 const fixture = JSON.parse(readFileSync(`${import.meta.dirname}/fixtures/ble-v1.json`, 'utf8'));
 const CODE = 'ABCD2345';
+const SALT = 'wlnw-base-1:10000000abcd1234';
 const random = (n: number) => new Uint8Array(randomBytes(n));
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -35,7 +38,7 @@ const ev = (n: number): PickupEvent => ({ wdx: '0.2', eventId: `wildnetwork-base
  * A Base the way wnble.py + bleproto.py + wnbase.py behave: a queue with the "last served cursor" rule, the
  * Bluetooth sign-in and encryption, one signed-in phone at a time. Shared by a Wi-Fi side (fetchWifi/ackWifi).
  */
-function fakeBase(rows: PickupEvent[], opts: { code?: string; batch?: number } = {}) {
+function fakeBase(rows: PickupEvent[], opts: { code?: string; batch?: number; v2?: boolean } = {}) {
   let pos = 0;
   let served: number | null = null;
   const acked: number[] = [];
@@ -62,7 +65,7 @@ function fakeBase(rows: PickupEvent[], opts: { code?: string; batch?: number } =
     let keys: SessionKeys | null = null;
     let msgno = 0;
     let last: { msgno: number; frames: Uint8Array[] } | null = null;
-    const ctl = { dropNext: [] as number[], lostWrites: 0, writes: [] as string[], closed: false };
+    const ctl = { dropNext: [] as number[], lostWrites: 0, writes: [] as string[], closed: false, authVersion: 0 };
     const emit = (frames: Uint8Array[]) => {
       const drop = ctl.dropNext;
       ctl.dropNext = [];
@@ -88,10 +91,14 @@ function fakeBase(rows: PickupEvent[], opts: { code?: string; batch?: number } =
           if (o.signedInElsewhere) return emit(splitFrames(0, 0, deflate(enc.encode(JSON.stringify({ re: 'hello', cid: req.cid, error: 'busy' }))), 185));
           nonce = random(16);
           cid = req.cid;
+          if (opts.v2) return send({ re: 'hello', cid: req.cid, v: 2, id: '1234', nonce: toHex(nonce), salt: SALT, kdf: KDF }, false);
           return send({ re: 'hello', cid: req.cid, v: 1, id: '1234', nonce: toHex(nonce) }, false);
         }
         if (req.op === 'auth') {
-          const k = sessionKeys(opts.code ?? CODE, nonce!, fromHex(req.nonce));
+          ctl.authVersion = req.v ?? 1;
+          const k = opts.v2 && req.v === 2
+            ? sessionKeysV2(await setupKey(opts.code ?? CODE, SALT), nonce!, fromHex(req.nonce))
+            : sessionKeys(opts.code ?? CODE, nonce!, fromHex(req.nonce));
           if (toHex(k.phone) !== req.mac) return emit(splitFrames(0, 0, deflate(enc.encode(JSON.stringify({ re: 'auth', cid, error: 'wrong setup code' }))), 185));
           keys = k;
           return send({ re: 'auth', ok: true, mac: toHex(k.base) }, true);
@@ -136,6 +143,22 @@ async function signedIn(base: ReturnType<typeof fakeBase>, o: { mtu?: number } =
   await session.signIn(CODE);
   return { session, ctl, transport: bluetoothTransport(session) };
 }
+
+describe('Bluetooth sign-in version 2 (Base 0.5.0)', () => {
+  it('signs in with the scrypt key when the Base offers it, and the older way otherwise', async () => {
+    await setupKey(CODE, SALT);   // scrypt once up front: the fake Base answers within the 30 ms test timeout
+    const newer = await signedIn(fakeBase([ev(1)], { v2: true }));
+    assert.equal(newer.ctl.authVersion, 2);
+    assert.equal((await newer.transport.fetchBatch()).events.length, 1);
+    const older = await signedIn(fakeBase([ev(1)]));
+    assert.equal(older.ctl.authVersion, 1);
+  });
+
+  it('refuses a wrong code over version 2 too', async () => {
+    const { link } = fakeBase([ev(1)], { v2: true, code: 'WXYZ6789' }).connect();
+    await assert.rejects(new BleSession(link, { random, timeoutMs: 3000 }).signIn(CODE), SetupCodeError);
+  });
+});
 
 describe('Bluetooth frames', () => {
   it('reads what the Base (bleproto.py) sends: same keys, same frames, same message', () => {

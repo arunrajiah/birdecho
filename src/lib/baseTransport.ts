@@ -18,7 +18,7 @@ export interface BaseTransport {
 
 /** A wrong setup code (or too many) is a SetupCodeError, so runPickup stops instead of retrying. */
 function asPickupError(e: unknown): never {
-  if (e instanceof BaseError && (e.status === 403 || e.status === 429)) throw new SetupCodeError(e.message);
+  if (e instanceof BaseError && (e.status === 401 || e.status === 403 || e.status === 429)) throw new SetupCodeError(e.message);
   throw e;
 }
 
@@ -27,7 +27,7 @@ export function wifiTransport(url: string, code: string): BaseTransport {
     kind: 'wifi',
     info: () => getBaseInfo(url, 5000),
     status: () => getBaseStatus(url),
-    fetchBatch: () => getDetections(url, 500).catch(asPickupError),
+    fetchBatch: () => getDetections(url, 500, code).catch(asPickupError),
     ack: async (cursor) => {
       await ackDetections(url, code, cursor).catch(asPickupError);
     },

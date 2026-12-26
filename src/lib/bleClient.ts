@@ -12,9 +12,11 @@ import {
   openSealed,
   parseHeader,
   sessionKeys,
+  sessionKeysV2,
   toHex,
   type SessionKeys,
 } from './bleFrame';
+import { KDF, setupKey, type BaseKdf } from './baseAuth';
 import { SetupCodeError } from './pickup';
 
 export interface BleLink {
@@ -79,10 +81,15 @@ export class BleSession {
     if (hello.error === 'busy') throw new BleBusyError('Another phone is connected to this Base by Bluetooth. Try again in 2 minutes, or use Wi-Fi.');
     if (hello.error || typeof hello.nonce !== 'string') throw new Error(String(hello.error ?? 'The Base did not answer as expected.'));
     const mine = this.opts.random(16);
-    const keys = sessionKeys(code, fromHex(hello.nonce), mine);
+    // Version 2 (Base 0.5.0 and later): the proof is keyed with scrypt of the code, so a recorded sign-in cannot be
+    // used to guess the code quickly. Older Bases only know version 1.
+    const v2 = typeof hello.v === 'number' && hello.v >= 2 && typeof hello.salt === 'string';
+    const keys = v2
+      ? sessionKeysV2(await setupKey(code, hello.salt as string, (hello.kdf as BaseKdf | undefined) ?? KDF), fromHex(hello.nonce), mine)
+      : sessionKeys(code, fromHex(hello.nonce), mine);
     this.trying = keys;
     try {
-      const res = await this.request({ op: 'auth', nonce: toHex(mine), mac: toHex(keys.phone) });
+      const res = await this.request({ op: 'auth', ...(v2 ? { v: 2 } : {}), nonce: toHex(mine), mac: toHex(keys.phone) });
       if (res.error) throw new SetupCodeError(`The Base did not accept the setup code (${String(res.error)}).`);
       if (typeof res.mac !== 'string' || !equal(fromHex(res.mac), keys.base)) {
         throw new SetupCodeError('This Bluetooth device does not know this Base\'s setup code.');

@@ -9,6 +9,7 @@ import {
   leaveHotspot,
   normalizeSetupCode,
   routeToBase,
+  SETUP_CODE_HELP,
 } from '../lib/base';
 import { saveBase, type ManagedBase } from '../lib/secureStorage';
 import { HOTSPOT_POLL, isBaseInfo, pollUntil } from '../lib/baseFind';
@@ -133,7 +134,7 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
   async function start() {
     setError(null);
     setMessage(null);
-    if (!code) return setError('Type the 8 character setup code from the label on the Base.');
+    if (!code) return setError(SETUP_CODE_HELP);
     cancelled.current = false;
     if (canJoinHotspot() && base.ssid) {
       setPhase('joining');
@@ -154,7 +155,7 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
   async function startBluetooth() {
     setError(null);
     setMessage(null);
-    if (!code) return setError('Type the 8 character setup code from the label on the Base.');
+    if (!code) return setError(SETUP_CODE_HELP);
     cancelled.current = false;
     setPhase('bluetooth');
     setBleStep('Checking Bluetooth');
@@ -243,10 +244,10 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
               className="mt-3 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3.5 text-gray-900 dark:text-gray-50"
               value={typedCode}
               onChangeText={setTypedCode}
-              placeholder="Setup code from the label, e.g. ABCD EFGH"
+              placeholder="Setup code from the label, e.g. ABCD-EFGH-JK23"
               autoCapitalize="characters"
               autoCorrect={false}
-              maxLength={11}
+              maxLength={16}
               accessibilityLabel="Setup code from the label"
             />
           ) : null}

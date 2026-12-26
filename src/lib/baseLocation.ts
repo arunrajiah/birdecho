@@ -3,7 +3,7 @@
  * code and building the POST /api/config request (wildnetwork-base README, "POST /api/config"). Pure, so it runs
  * under the Node test runner.
  */
-import { BaseError, normalizeSetupCode, roundCoord, type BaseConfig } from './baseApi';
+import { BaseError, SETUP_CODE_HELP, normalizeSetupCode, roundCoord, type BaseConfig } from './baseApi';
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -29,7 +29,7 @@ export function parseLocation(lat: string, lon: string): Parsed<{ latitude: numb
 export function pickSetupCode(saved: string | null | undefined, typed: string): Parsed<string> {
   if (typed.trim()) {
     const code = normalizeSetupCode(typed);
-    return code ? { ok: true, value: code } : { ok: false, error: 'The setup code is 8 letters and digits, printed on the label.' };
+    return code ? { ok: true, value: code } : { ok: false, error: SETUP_CODE_HELP };
   }
   const code = saved ? normalizeSetupCode(saved) : null;
   return code ? { ok: true, value: code } : { ok: false, error: 'Enter the setup code from the label on the Base.' };

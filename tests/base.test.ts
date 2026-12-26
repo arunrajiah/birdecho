@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { BaseError, configureBase, getBaseInfo, normalizeSetupCode, roundCoord, ssidFor } from '../src/lib/baseApi';
+import { BaseError, configureBase, displaySetupCode, forgetBaseAuth, getBaseInfo, hotspotPassword, normalizeSetupCode, roundCoord, ssidFor } from '../src/lib/baseApi';
+import { lanToken, setupKey } from '../src/lib/baseAuth';
 import { fixture, mockFetch } from './helpers';
 
 // Fixtures are real responses from wildnetwork-base's wnbase.py (run locally), see wildnetwork/docs/BASE-FIELD-APP.md.
@@ -39,7 +40,40 @@ describe('Base local API', () => {
     assert.deepEqual([info.latitude, info.longitude], [13.08, 80.27]);
   });
 
+  it('reads the longer codes of Base 0.5.0 and shows them in groups', () => {
+    assert.equal(normalizeSetupCode('abcd-efgh-jk23'), 'ABCDEFGHJK23');
+    assert.equal(normalizeSetupCode('ABCD EFGH JK23'), 'ABCDEFGHJK23');
+    assert.equal(normalizeSetupCode('ABCDEFGHJK2'), null);
+    assert.equal(displaySetupCode('ABCDEFGHJK23'), 'ABCD-EFGH-JK23');
+    assert.equal(hotspotPassword('ABCDEFGHJK23'), 'wn-ABCD-EFGH-JK23');   // wnbase.hotspot_password
+    assert.equal(hotspotPassword('ABCD2345'), 'wn-ABCD2345');             // older Bases, as on their label
+  });
+
+  it('sends a token instead of the setup code to a Base that offers one', async () => {
+    forgetBaseAuth();
+    const salt = 'wlnw-base-1:10000000abcd1234';
+    const seen: Record<string, string>[] = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (u: string, init?: RequestInit) => {
+      seen.push((init?.headers ?? {}) as Record<string, string>);
+      const body = u.endsWith('/api/info')
+        ? JSON.stringify({ hardwareId: '10000000abcd1234', model: 'wildnetwork-base', auth: { token: 1, salt, kdf: { alg: 'scrypt', n: 16384, r: 8, p: 1 } } })
+        : fixture('base-config-ok.json');
+      return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
+    }) as typeof fetch;
+    try {
+      await configureBase('http://192.168.1.20', 'ABCD2345', { name: 'Garden Base' });
+      const sent = seen[seen.length - 1]!;
+      assert.equal(sent['x-setup-code'], undefined);                     // the code never goes over the network
+      assert.equal(sent.authorization, `Bearer ${lanToken(await setupKey('ABCD2345', salt))}`);
+    } finally {
+      globalThis.fetch = original;
+      forgetBaseAuth();
+    }
+  });
+
   it('sends the setup code as X-Setup-Code and returns the Base warnings', async () => {
+    forgetBaseAuth();
     let headers: Record<string, string> = {};
     let body = '';
     const original = globalThis.fetch;

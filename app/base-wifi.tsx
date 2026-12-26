@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { BASE_HOTSPOT_URL, canJoinHotspot, configureBase, getBaseInfo, hotspotPassword, joinHotspot, leaveHotspot, routeToBase } from '../src/lib/base';
+import { BASE_HOTSPOT_URL, canJoinHotspot, configureBase, getBaseInfo, hotspotPassword, joinHotspot, leaveHotspot, localBaseUrlOrUndefined, routeToBase } from '../src/lib/base';
 import { getBases, saveBase, type ManagedBase } from '../src/lib/secureStorage';
 import { pickSetupCode } from '../src/lib/baseLocation';
 import { WIFI_CHANGE_NOTE, buildWifiRequest, wifiErrorMessage } from '../src/lib/baseWifi';
@@ -19,7 +19,10 @@ const hint = 'mb-4 text-xs text-gray-500 dark:text-gray-400';
  * with only the Wi-Fi. The Base switches over by itself once the phone has left (wildnetwork-base wnnet.py).
  */
 export default function BaseWifiScreen() {
-  const { id, url } = useLocalSearchParams<{ id: string; url?: string }>();
+  const { id, url: linkUrl } = useLocalSearchParams<{ id: string; url?: string }>();
+  // A link can name any address: only one a Base can have (private network or .local) is tried, and the address is
+  // shown before the Wi-Fi password and setup code are sent.
+  const url = localBaseUrlOrUndefined(linkUrl);
   const [base, setBase] = useState<ManagedBase | null>(null);
   const [ssid, setSsid] = useState('');
   const [psk, setPsk] = useState('');
@@ -67,7 +70,8 @@ export default function BaseWifiScreen() {
     const req = buildWifiRequest(ssid, psk, base.setupCode, askCode ? code : '');
     if (!req.ok) return setError(req.error);
     const name = req.value.config.wifi!.ssid;
-    Alert.alert('Change the Wi-Fi?', `${base.name} will use ${name} instead of the Wi-Fi it has now. ${WIFI_CHANGE_NOTE}`, [
+    const where = url ? `the Base at ${url}, or to its own Wi-Fi if it is not there` : 'the Base over its own Wi-Fi';
+    Alert.alert('Change the Wi-Fi?', `${base.name} will use ${name} instead of the Wi-Fi it has now. ${WIFI_CHANGE_NOTE}\n\nThe Wi-Fi password is sent to ${where}.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Change Wi-Fi',
@@ -175,7 +179,7 @@ export default function BaseWifiScreen() {
       {askCode ? (
         <>
           <Text className={label}>Setup code</Text>
-          <TextInput className={input} value={code} onChangeText={setCode} placeholder="ABCD EFGH" autoCapitalize="characters" autoCorrect={false} maxLength={11} />
+          <TextInput className={input} value={code} onChangeText={setCode} placeholder="ABCD-EFGH-JK23" autoCapitalize="characters" autoCorrect={false} maxLength={16} />
           <Text className={hint}>On the label on the Base, and in wildnetwork-setup.txt on its SD card. It stays on this phone and is only sent to the Base.</Text>
         </>
       ) : null}

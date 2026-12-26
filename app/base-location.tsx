@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { configureBase, getBaseInfo, type BaseInfo } from '../src/lib/base';
+import { configureBase, getBaseInfo, localBaseUrlOrUndefined, type BaseInfo } from '../src/lib/base';
 import { getBases, saveBase, type ManagedBase } from '../src/lib/secureStorage';
 import { getPhoneLocation } from '../src/lib/phoneLocation';
 import { LOCATION_CHANGE_NOTE, buildLocationRequest, formatLocation, locationErrorMessage, pickSetupCode } from '../src/lib/baseLocation';
@@ -17,7 +17,9 @@ const hint = 'mb-4 text-xs text-gray-500 dark:text-gray-400';
  * BirdNET-Go and restarts both.
  */
 export default function BaseLocationScreen() {
-  const { id, url } = useLocalSearchParams<{ id: string; url: string }>();
+  const { id, url: linkUrl } = useLocalSearchParams<{ id: string; url: string }>();
+  // Only an address a Base can have (private network or .local) ever gets the setup code; a link could name any.
+  const url = localBaseUrlOrUndefined(linkUrl);
   const [base, setBase] = useState<ManagedBase | null>(null);
   const [info, setInfo] = useState<BaseInfo | null>(null);
   const [lat, setLat] = useState('');
@@ -38,6 +40,10 @@ export default function BaseLocationScreen() {
       if (b && !pickSetupCode(b.setupCode, '').ok) setAskCode(true);
     });
   }, [id]);
+
+  useEffect(() => {
+    if (linkUrl && !url) setError('This link names an address outside your own network, so BirdEcho does not send anything there. Open the Base from its page in BirdEcho instead.');
+  }, [linkUrl, url]);
 
   useEffect(() => {
     if (!base || !url) return;
@@ -66,7 +72,7 @@ export default function BaseLocationScreen() {
     const req = buildLocationRequest(lat, lon, base.setupCode, askCode ? code : '');
     if (!req.ok) return setError(req.error);
     const { latitude, longitude } = req.value.config;
-    Alert.alert('Change the location?', `${base.name} moves to ${latitude}, ${longitude}. ${LOCATION_CHANGE_NOTE}`, [
+    Alert.alert('Change the location?', `${base.name} moves to ${latitude}, ${longitude}. ${LOCATION_CHANGE_NOTE}\n\nSent to the Base at ${url}.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Change location',
@@ -152,7 +158,7 @@ export default function BaseLocationScreen() {
       {askCode ? (
         <>
           <Text className={label}>Setup code</Text>
-          <TextInput className={input} value={code} onChangeText={setCode} placeholder="ABCD EFGH" autoCapitalize="characters" autoCorrect={false} maxLength={11} />
+          <TextInput className={input} value={code} onChangeText={setCode} placeholder="ABCD-EFGH-JK23" autoCapitalize="characters" autoCorrect={false} maxLength={16} />
           <Text className={hint}>On the label on the Base, and in wildnetwork-setup.txt on its SD card. It stays on this phone and is only sent to the Base.</Text>
         </>
       ) : null}
