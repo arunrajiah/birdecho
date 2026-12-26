@@ -7,12 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-26
+
 ### Security
 - Wildlife Network Base: on Wi-Fi the app no longer sends the setup code to a Base 0.5.0 or later. It sends a token worked out from the code instead (scrypt), and Bluetooth sign-in uses the same slow key, so a recorded sign-in cannot be used to guess the code quickly. Older Bases keep working the way they did.
 - Change Wi-Fi, Change name and Change location only talk to an address on your own network (a private address or a .local name), never to one a link names elsewhere, and the confirmation shows the address before the Wi-Fi password or setup code is sent.
 - Crash reports leave out tokens, keys, setup codes, Wi-Fi passwords and exact coordinates (rounded to about 1 km).
 
 ### Changed
+- Security updates for several libraries the app is built with.
 - Setup codes of 12 characters (new Bases, shown as ABCD-EFGH-JK23) are accepted next to the 8 character codes of older Bases.
 
 ## [0.24.0] - 2026-12-24
