@@ -142,14 +142,6 @@ export async function setStationId(id: string): Promise<void> {
   await SecureStore.setItemAsync(STATION_ID_KEY, id);
 }
 /** @deprecated */
-export async function setTimezone(timezone: string): Promise<void> {
-  await SecureStore.setItemAsync(TIMEZONE_KEY, timezone);
-}
-/** @deprecated */
-export async function setConnectionType(type: string): Promise<void> {
-  await SecureStore.setItemAsync(CONNECTION_TYPE_KEY, type);
-}
-/** @deprecated */
 export async function setHostUrl(url: string): Promise<void> {
   await SecureStore.setItemAsync(HOST_URL_KEY, url);
 }

@@ -21,9 +21,6 @@ function locationModule(): ExpoLocation | null {
   return require('expo-location') as ExpoLocation;
 }
 
-/** Whether this build can read GPS at all (false in the F-Droid build). */
-export const canUseGps = locationModule() != null;
-
 /**
  * One GPS reading. With prompt false it never shows the permission dialog and reports 'denied' unless location
  * was already allowed (used to fill a form quietly when it opens).
