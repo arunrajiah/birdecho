@@ -341,7 +341,7 @@ export default function SettingsScreen() {
         >
           <View className="flex-1">
             <Text className="text-sm font-semibold text-gray-900 dark:text-gray-100">How to use BirdEcho</Text>
-            <Text className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Watch the 6 minute step by step video guide</Text>
+            <Text className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Watch the 2 minute video guide</Text>
           </View>
           <Text className="text-sm font-semibold text-green-700 dark:text-green-400">Watch ↗</Text>
         </Pressable>
