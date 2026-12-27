@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-27
+
 ### Security
 - Share with Wildlife Network: the install command no longer contains the device key. The installer asks for it (`WDX_KEY_PROMPT=1`) and the key is shown below the command to paste, so it is not saved in the Pi's command history.
+- Security updates for libraries the app is built with (tar 8 for the build tools).
+
+### Changed
+- How to use BirdEcho (welcome screen and Settings) opens the new 2 minute video guide.
 
 ## [0.25.0] - 2026-12-26
 
