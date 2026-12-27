@@ -1,0 +1,1 @@
+Safer sharing with Wildlife Network: the installer asks for your device key instead of putting it in the command. New 2 minute video guide, and security updates.
