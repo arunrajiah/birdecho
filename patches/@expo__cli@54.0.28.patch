@@ -1,0 +1,23 @@
+diff --git a/build/src/utils/npm.js b/build/src/utils/npm.js
+index 3b13756da35effb57a4364a176dbb59d8211ee3a..8f89bb885fa090209c713e3ff0bae1e6b4978f4c 100644
+--- a/build/src/utils/npm.js
++++ b/build/src/utils/npm.js
+@@ -184,12 +184,15 @@ async function extractNpmTarballAsync(stream, props) {
+     transformStream.on('data', (chunk)=>{
+         hash.update(chunk);
+     });
+-    await pipeline(stream, transformStream, (0, _tar().extract)({
++    // tar 8 has no streaming extract(): pass the archive as a web stream input instead.
++    stream.on('error', (error)=>transformStream.destroy(error));
++    await (0, _tar().extract)({
+         cwd,
+         filter,
+         onentry: (0, _createFileTransform.createEntryResolver)(name),
+-        strip: strip ?? 1
+-    }, fileList));
++        strip: strip ?? 1,
++        input: _stream().Readable.toWeb(stream.pipe(transformStream))
++    }, fileList);
+     return hash.digest('hex');
+ }
+ 
