@@ -38,8 +38,8 @@ overrides:
   js-yaml@>=4.0.0 <4.3.1: ^4.3.1
   js-yaml@>=4.0.0 <4.3.2: ^4.3.2
   js-yaml@>=4.0.0 <=4.1.1: ^4.2.0
-  minimatch@>=7.0.0 <11.0.1: ^11.0.10
   minimatch@>=11.0.0 <11.0.10: ^11.0.10
+  minimatch@>=7.0.0 <11.0.1: ^11.0.10
   nanoid@<3.3.12: ^3.3.12
   nanoid@<3.3.16: ^3.3.16
   nanoid@<3.3.18: ^3.3.18
@@ -58,7 +58,7 @@ overrides:
   shell-quote@<=1.8.4: ^1.9.0
   shell-quote@>=1.1.0 <=1.8.3: ^1.8.4
   source-map-js@>=1.0.0 <1.2.2: ^1.2.2
-  tar@<7.5.24: ^7.5.24
+  tar@<8.0.2: ^8.0.2
   terser@>=5.0.0 <5.51.3: ^5.51.3
   undici@<6.27.0: ^6.27.0
   undici@<6.28.0: ^6.28.0
@@ -74,6 +74,7 @@ overrides:
   ws@>=8.0.0 <8.21.0: ^8.21.0
 
 patchedDependencies:
+  '@expo/cli@54.0.28': patches/@expo__cli@54.0.28.patch
   expo-application@7.0.8: patches/expo-application@7.0.8.patch
   expo-notifications@0.32.16: patches/expo-notifications@0.32.16.patch
   metro@0.83.3: patches/metro@0.83.3.patch
