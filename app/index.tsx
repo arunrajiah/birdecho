@@ -79,7 +79,7 @@ export default function HomeScreen() {
           className="mt-3 items-center py-2 active:opacity-75"
           onPress={() => Linking.openURL(TUTORIAL_VIDEO_URL)}
         >
-          <Text className="text-sm text-green-200">New here? Watch the 6 minute video guide</Text>
+          <Text className="text-sm text-green-200">New here? Watch the 2 minute video guide</Text>
         </Pressable>
       </View>
     </View>
