@@ -1,0 +1,1 @@
+Collect detections from one Wildlife Network Base on several phones: each phone gets every detection, and a phone that did not set the Base up gets its key with the setup code (needs Base 0.5.1).
