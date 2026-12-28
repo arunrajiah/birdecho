@@ -212,6 +212,23 @@ describe('Base pickup API', () => {
     ]);
   });
 
+  it('sends this phone\'s id with the batch request and the ack', async () => {
+    forgetBaseAuth();
+    const calls: { url: string; body: unknown }[] = [];
+    globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
+      if (url.endsWith('/api/info')) return new Response('{"hardwareId":"x","model":"wildnetwork-base"}', { status: 200 });
+      calls.push({ url, body: init.body ? JSON.parse(String(init.body)) : null });
+      const body = url.includes('/api/ack') ? { ok: true, advanced: false } : { cursor: { d: 4 }, events: [ev(4)] };
+      return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+    }) as unknown as typeof fetch;
+    const b = await getDetections('http://10.42.0.1', 200, undefined, 'p0123abcd');
+    await ackDetections('http://10.42.0.1', 'ABCD2345', b.cursor, 'p0123abcd');
+    assert.deepEqual(calls, [
+      { url: 'http://10.42.0.1/api/detections?limit=200&phone=p0123abcd', body: null },
+      { url: 'http://10.42.0.1/api/ack', body: { cursor: { d: 4 }, phone: 'p0123abcd' } },
+    ]);
+  });
+
   it('reports a wrong setup code with its status', async () => {
     globalThis.fetch = (async () => new Response('{"error":"wrong setup code"}', { status: 403 })) as unknown as typeof fetch;
     await assert.rejects(ackDetections('http://10.42.0.1', 'ABCD2345', { d: 1 }), (e: { status?: number }) => e.status === 403);

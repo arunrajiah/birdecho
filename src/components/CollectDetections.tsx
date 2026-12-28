@@ -17,6 +17,7 @@ import { SetupCodeError, StoreError, runPickup, type PickupProgress } from '../l
 import { fileOutbox, flushOutbox, getLastPickup, setLastPickup, waitingCounts, type LastPickup } from '../lib/outbox';
 import { ago } from '../lib/baseHealth';
 import { bluetoothTransport, wifiTransport, type BaseTransport } from '../lib/baseTransport';
+import { getPhoneId } from '../lib/phoneId';
 import { connectBase, findBase, prepareBluetooth } from '../lib/baseBle';
 import { BleBusyError } from '../lib/bleClient';
 
@@ -72,8 +73,9 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
 
   /** Collect over a transport that is ready: the Base's Wi-Fi (the phone is on it) or a signed-in Bluetooth session. */
   const collect = useCallback(
-    async (code: string, transport: BaseTransport = wifiTransport(BASE_HOTSPOT_URL, code)) => {
+    async (code: string, given?: BaseTransport) => {
       setPhase('collecting');
+      const transport = given ?? wifiTransport(BASE_HOTSPOT_URL, code, await getPhoneId());
       setProgress({ batches: 0, collected: 0 });
       const wifi = transport.kind === 'wifi';
       try {
@@ -173,7 +175,7 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
       }
       setBleStep('Connecting');
       const session = await connectBase(device, code);
-      await collect(code, bluetoothTransport(session));
+      await collect(code, bluetoothTransport(session, await getPhoneId()));
     } catch (e) {
       if (e instanceof SetupCodeError) setAskCode(true);
       setError(

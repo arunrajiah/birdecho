@@ -162,16 +162,18 @@ export function roundCoord(v: number): number {
  * Up to `limit` (max 500) WDX events not yet uploaded, and the cursor to acknowledge them with. On the Base's
  * hotspot no code is needed; elsewhere (Base 0.5.0 and later) the code or token is, so pass `code` when known.
  */
-export async function getDetections(base: string, limit = 500, code?: string): Promise<{ cursor: unknown; events: { eventId: string; [k: string]: unknown }[] }> {
+export async function getDetections(base: string, limit = 500, code?: string, phone?: string): Promise<{ cursor: unknown; events: { eventId: string; [k: string]: unknown }[] }> {
   const headers = code ? await credentials(base, code) : {};
-  return call(base, `/api/detections?limit=${Math.max(1, Math.min(500, Math.trunc(limit)))}`, { headers }, 20_000);
+  // `phone` gives this phone its own place in the Base's queue (Base 0.5.1+; older Bases ignore it).
+  const p = phone ? `&phone=${encodeURIComponent(phone)}` : '';
+  return call(base, `/api/detections?limit=${Math.max(1, Math.min(500, Math.trunc(limit)))}${p}`, { headers }, 20_000);
 }
 
 /** Move the Base's queue past the last batch. Only the cursor of the last /api/detections answer is accepted (else 409). */
-export async function ackDetections(base: string, code: string, cursor: unknown): Promise<{ ok: boolean; advanced: boolean }> {
+export async function ackDetections(base: string, code: string, cursor: unknown, phone?: string): Promise<{ ok: boolean; advanced: boolean }> {
   return call(base, '/api/ack', {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...(await credentials(base, code)) },
-    body: JSON.stringify({ cursor }),
+    body: JSON.stringify(phone ? { cursor, phone } : { cursor }),
   });
 }
