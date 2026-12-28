@@ -19,6 +19,7 @@ import {
   SETUP_CODE_HELP,
 } from '../src/lib/base';
 import { registerDevice } from '../src/lib/wildnetwork';
+import { getDeviceKey } from '../src/lib/baseApi';
 import { getPhoneLocation } from '../src/lib/phoneLocation';
 import { getBases, saveBase } from '../src/lib/secureStorage';
 import { findBases } from '../src/lib/baseDiscovery';
@@ -217,7 +218,7 @@ export default function AddBaseScreen() {
     setStep('working');
     try {
       // A Base that already has a key (set up before, or registered itself over its own internet) keeps it:
-      // registering again would create a second device. The Base never returns its key, so none is saved here.
+      // registering again would create a second device. From Base 0.5.1 it hands its key to the setup code (below).
       const alreadyRegistered = !!info.deviceId && info.registration === 'registered';
       let reg: { deviceId: string; apiKey: string } = { deviceId: info.deviceId ?? '', apiKey: '' };
       if (!alreadyRegistered) {
@@ -243,6 +244,11 @@ export default function AddBaseScreen() {
         ...(wifiSsid.trim() ? { wifi: { ssid: wifiSsid.trim(), psk: wifiPsk } } : {}),
       });
       setWarnings(saved.warnings ?? []);
+      if (alreadyRegistered) {
+        // Set up before (or from another phone): ask the Base for its key so this phone can collect too (Base 0.5.1+).
+        const k = await getDeviceKey(baseUrl, setupCode).catch(() => null);
+        if (k?.apiKey) reg = { deviceId: reg.deviceId || k.deviceId, apiKey: k.apiKey };
+      }
       await saveBase({
         deviceId: reg.deviceId,
         hardwareId: info.hardwareId,

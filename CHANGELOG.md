@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Collect detections: every phone that collects from a Wildlife Network Base now gets all of its detections, not only those no other phone has taken yet (needs Base 0.5.1). A phone collecting for the first time starts with the last 7 days.
+- A phone that adds a Base set up from another phone now gets the Base's key from it (with the setup code), so it can collect and upload too (needs Base 0.5.1).
 
 ## [0.26.0] - 2026-12-27
 

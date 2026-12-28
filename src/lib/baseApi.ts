@@ -169,6 +169,18 @@ export async function getDetections(base: string, limit = 500, code?: string, ph
   return call(base, `/api/detections?limit=${Math.max(1, Math.min(500, Math.trunc(limit)))}${p}`, { headers }, 20_000);
 }
 
+/**
+ * The Base's own Wildlife Network key (Base 0.5.1+), for a phone that knows the setup code but did not register the
+ * Base, so it can upload what it collects. Needs the code or token even on the hotspot.
+ */
+export async function getDeviceKey(base: string, code: string): Promise<{ deviceId: string; apiKey: string }> {
+  return call(base, '/api/device-key', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...(await credentials(base, code)) },
+    body: '{}',
+  });
+}
+
 /** Move the Base's queue past the last batch. Only the cursor of the last /api/detections answer is accepted (else 409). */
 export async function ackDetections(base: string, code: string, cursor: unknown, phone?: string): Promise<{ ok: boolean; advanced: boolean }> {
   return call(base, '/api/ack', {

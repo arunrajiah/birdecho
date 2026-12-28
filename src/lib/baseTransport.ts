@@ -4,7 +4,7 @@
  * once whichever way it came. With `phone` (Base 0.5.1+) the Base keeps that queue per phone, so every phone that
  * collects gets every detection.
  */
-import { BaseError, ackDetections, getBaseInfo, getBaseStatus, getDetections, type BaseInfo, type BaseStatus } from './baseApi';
+import { BaseError, ackDetections, getBaseInfo, getBaseStatus, getDetections, getDeviceKey, type BaseInfo, type BaseStatus } from './baseApi';
 import type { BleSession } from './bleClient';
 import { SetupCodeError, type PickupBatch, type PickupEvent } from './pickup';
 
@@ -14,6 +14,8 @@ export interface BaseTransport {
   status(): Promise<BaseStatus>;
   fetchBatch(): Promise<PickupBatch>;
   ack(cursor: unknown): Promise<void>;
+  /** The Base's Wildlife Network key (Base 0.5.1+), for a phone that did not register the Base. */
+  deviceKey(): Promise<{ deviceId: string; apiKey: string }>;
   close(): Promise<void>;
 }
 
@@ -32,6 +34,7 @@ export function wifiTransport(url: string, code: string, phone?: string): BaseTr
     ack: async (cursor) => {
       await ackDetections(url, code, cursor, phone).catch(asPickupError);
     },
+    deviceKey: () => getDeviceKey(url, code).catch(asPickupError),
     close: async () => undefined,
   };
 }
@@ -50,6 +53,11 @@ export function bluetoothTransport(session: BleSession, phone?: string): BaseTra
     },
     ack: async (cursor) => {
       await session.call('ack', phone ? { cursor, phone } : { cursor });
+    },
+    deviceKey: async () => {
+      const r = await session.call('key');
+      if (typeof r.apiKey !== 'string' || !r.apiKey) throw new Error('The Base did not send its key.');
+      return { deviceId: String(r.deviceId ?? ''), apiKey: r.apiKey };
     },
     close: () => session.close(),
   };
