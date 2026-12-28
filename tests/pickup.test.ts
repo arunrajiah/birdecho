@@ -15,7 +15,7 @@ import {
   type PickupBatch,
   type PickupEvent,
 } from '../src/lib/pickup';
-import { ackDetections, forgetBaseAuth, getDetections } from '../src/lib/baseApi';
+import { ackDetections, forgetBaseAuth, getDetections, getDeviceKey } from '../src/lib/baseApi';
 
 const ev = (n: number): PickupEvent => ({ wdx: '0.2', eventId: `wildnetwork-base:wnb_1:d${n}`, source: { system: 'wildnetwork-base' } });
 const noSleep = async () => undefined;
@@ -210,6 +210,35 @@ describe('Base pickup API', () => {
       { url: 'http://10.42.0.1/api/detections?limit=500', method: 'GET', code: null, body: null },
       { url: 'http://10.42.0.1/api/ack', method: 'POST', code: 'ABCD2345', body: { cursor: { d: 4 } } },
     ]);
+  });
+
+  it('sends this phone\'s id with the batch request and the ack', async () => {
+    forgetBaseAuth();
+    const calls: { url: string; body: unknown }[] = [];
+    globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
+      if (url.endsWith('/api/info')) return new Response('{"hardwareId":"x","model":"wildnetwork-base"}', { status: 200 });
+      calls.push({ url, body: init.body ? JSON.parse(String(init.body)) : null });
+      const body = url.includes('/api/ack') ? { ok: true, advanced: false } : { cursor: { d: 4 }, events: [ev(4)] };
+      return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+    }) as unknown as typeof fetch;
+    const b = await getDetections('http://10.42.0.1', 200, undefined, 'p0123abcd');
+    await ackDetections('http://10.42.0.1', 'ABCD2345', b.cursor, 'p0123abcd');
+    assert.deepEqual(calls, [
+      { url: 'http://10.42.0.1/api/detections?limit=200&phone=p0123abcd', body: null },
+      { url: 'http://10.42.0.1/api/ack', body: { cursor: { d: 4 }, phone: 'p0123abcd' } },
+    ]);
+  });
+
+  it('asks the Base for its key with the setup code', async () => {
+    forgetBaseAuth();
+    const calls: { url: string; method: string; code: string | null }[] = [];
+    globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
+      if (url.endsWith('/api/info')) return new Response('{"hardwareId":"x","model":"wildnetwork-base"}', { status: 200 });
+      calls.push({ url, method: init.method ?? 'GET', code: new Headers(init.headers).get('x-setup-code') });
+      return new Response('{"deviceId":"dev-1","apiKey":"wn_k"}', { status: 200, headers: { 'content-type': 'application/json' } });
+    }) as unknown as typeof fetch;
+    assert.deepEqual(await getDeviceKey('http://10.42.0.1', 'ABCD2345'), { deviceId: 'dev-1', apiKey: 'wn_k' });
+    assert.deepEqual(calls, [{ url: 'http://10.42.0.1/api/device-key', method: 'POST', code: 'ABCD2345' }]);
   });
 
   it('reports a wrong setup code with its status', async () => {

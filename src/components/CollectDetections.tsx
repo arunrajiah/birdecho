@@ -17,6 +17,7 @@ import { SetupCodeError, StoreError, runPickup, type PickupProgress } from '../l
 import { fileOutbox, flushOutbox, getLastPickup, setLastPickup, waitingCounts, type LastPickup } from '../lib/outbox';
 import { ago } from '../lib/baseHealth';
 import { bluetoothTransport, wifiTransport, type BaseTransport } from '../lib/baseTransport';
+import { getPhoneId } from '../lib/phoneId';
 import { connectBase, findBase, prepareBluetooth } from '../lib/baseBle';
 import { BleBusyError } from '../lib/bleClient';
 
@@ -72,8 +73,9 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
 
   /** Collect over a transport that is ready: the Base's Wi-Fi (the phone is on it) or a signed-in Bluetooth session. */
   const collect = useCallback(
-    async (code: string, transport: BaseTransport = wifiTransport(BASE_HOTSPOT_URL, code)) => {
+    async (code: string, given?: BaseTransport) => {
       setPhase('collecting');
+      const transport = given ?? wifiTransport(BASE_HOTSPOT_URL, code, await getPhoneId());
       setProgress({ batches: 0, collected: 0 });
       const wifi = transport.kind === 'wifi';
       try {
@@ -84,6 +86,25 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
               ? `This phone is on another Base's Wi-Fi (${info.name ?? info.hostname}). Join ${base.ssid || 'this Base\'s Wi-Fi'} and try again.`
               : `That is another Base (${info.name ?? info.hostname}).`,
           );
+        }
+        // A phone that added a Base set up elsewhere has no key yet: the Base hands it over to the setup code.
+        let current = base;
+        if (!current.apiKey) {
+          let k: { deviceId: string; apiKey: string };
+          try {
+            k = await transport.deviceKey();
+          } catch (e) {
+            if (e instanceof SetupCodeError) throw e;
+            const msg = e instanceof Error ? e.message : String(e);
+            throw new Error(
+              /not registered/i.test(msg)
+                ? 'This Base is not registered with Wildlife Network yet, so there is nowhere to send its detections.'
+                : 'This phone needs the Base\'s key to carry its detections, and the Base did not give it. A Base gets that from version 0.5.1, which it installs by itself overnight when it has internet. Until then, collect with the phone that set it up.',
+            );
+          }
+          current = { ...current, apiKey: k.apiKey, deviceId: current.deviceId || k.deviceId };
+          await saveBase(current);
+          onBaseChange(current);
         }
         const r = await runPickup({
           fetchBatch: () => transport.fetchBatch(),
@@ -98,7 +119,7 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
         }
         if (r.error instanceof StoreError) throw new Error(`Could not save on this phone (${r.error.message}). Nothing was taken from the Base. Free some space and try again.`);
         if (code !== base.setupCode && r.batches > 0) {
-          const next = { ...base, setupCode: code };
+          const next = { ...current, setupCode: code };
           await saveBase(next);
           onBaseChange(next);
           setAskCode(false);
@@ -173,7 +194,7 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
       }
       setBleStep('Connecting');
       const session = await connectBase(device, code);
-      await collect(code, bluetoothTransport(session));
+      await collect(code, bluetoothTransport(session, await getPhoneId()));
     } catch (e) {
       if (e instanceof SetupCodeError) setAskCode(true);
       setError(
@@ -228,12 +249,11 @@ export default function CollectDetections({ base, onBaseChange }: { base: Manage
 
       {!hasKey ? (
         <Text className="mt-2 ml-1 text-sm text-gray-600 dark:text-gray-300">
-          This phone cannot carry this Base&apos;s detections: it does not hold the Base&apos;s key, because the Base
-          was registered before it was added here, or from another phone. Nothing is lost: the Base keeps its
-          detections and sends them itself as soon as it has internet through Wi-Fi or a SIM. The phone that
-          set the Base up can collect them.
+          This Base was set up from another phone. The first time you collect, this phone gets the Base&apos;s key
+          from it (Base 0.5.1 or later), so it can upload what it carries.
         </Text>
-      ) : (
+      ) : null}
+      {(
         <>
           <Text className="mt-2 ml-1 text-xs text-gray-500 dark:text-gray-400">
             For a Base without Wi-Fi or a SIM. Stand near it: the phone joins its Wi-Fi, takes the detections and
