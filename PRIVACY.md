@@ -1,8 +1,8 @@
 # BirdEcho Privacy Policy
 
-Last updated: 17 December 2026
+Last updated: 29 December 2026
 
-BirdEcho shows detections from a bird station you already run (BirdNET-Pi, BirdNET-Go, or BirdWeather). It has no accounts, no ads, and no analytics.
+BirdEcho shows detections from a bird station you already run (BirdNET-Pi, BirdNET-Go, or BirdWeather). It has no accounts, no ads, no analytics and no crash reporting.
 
 ## What stays on your phone
 - Station addresses, names and settings you enter.
@@ -29,6 +29,22 @@ Rare-species and favorite alerts are local notifications created on the phone. N
 
 ## Children
 BirdEcho is not directed at children and collects no personal information from anyone.
+
+## Who is responsible
+Arun Rajiah, Chennai, India, decides why and how this data is used: the data fiduciary under India's Digital Personal Data Protection Act, 2023, and the controller under the EU and UK GDPR. He is also the contact for questions and complaints (grievance officer): arunrajiah@gmail.com.
+
+## Why the app uses your data
+Everything the app sends is to give you a service you asked for: showing your station, nearby activity, species alerts, registering a device or collecting from a Base. Your IP address reaching Wildlife Network is also used briefly to keep that service running and safe. Nothing is used for advertising, profiling or automated decisions about you, and nothing is sold or shared for others' marketing.
+
+## How long it is kept
+Data on your phone stays until you remove it in the app or uninstall the app. What reaches Wildlife Network is kept as its [privacy page](https://wlnw.org/privacy) describes. Wildlife Network runs on servers in the United States (DigitalOcean, Neon, Cloudflare, Resend), so data you send leaves your country; each provider's standard data processing terms, including the EU Standard Contractual Clauses where they apply, cover this.
+
+## Your rights
+You can ask to see, correct, delete or get a copy of anything held about you, object to a use, withdraw consent, or (under India's law) name someone to act for you if you die or cannot act. Write to arunrajiah@gmail.com; requests are usually handled within two days and always within 30 days. These rights come from India's Digital Personal Data Protection Act, 2023, the EU and UK GDPR, and similar laws such as Brazil's LGPD and California's privacy law; they apply to everyone, wherever you live.
+
+If you are not happy with the answer, you can complain to the Data Protection Board of India (see the [MeitY data protection page](https://www.meity.gov.in/data-protection-framework)), to the [ICO](https://ico.org.uk) in the UK, to your [national authority](https://www.edpb.europa.eu/about-edpb/about-edpb/members_en) in the EU, or to the authority where you live.
+
+If a breach ever affects your personal data, you will be told as soon as possible, and it will be reported to the Data Protection Board of India and, where the GDPR applies, to the relevant authority within 72 hours.
 
 ## Contact
 Questions: open an issue at https://github.com/arunrajiah/birdecho/issues or email arunrajiah@gmail.com.
